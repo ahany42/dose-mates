@@ -18,6 +18,15 @@ export const PEOPLE = {
   leo: { label: 'Man with a moustache', bg: '#D5E8A8', skin: '#E3B48C', hair: '#6B4226', top: '#B3245F', moustache: true },
   ziad: { label: 'Boy in a cap', bg: '#FFB8A8', skin: '#D99B6C', hair: '#2B1A22', top: '#FFFFFF', cap: '#2F6F8F' },
   nabil: { label: 'Man with black and grey hair and beard, glasses and a blazer', bg: '#A9C9C4', portrait: true },
+  yara: { label: 'Girl with pigtails and freckles', bg: '#BFE3EE', skin: '#F0C09A', hair: '#A8552F', top: '#FFC845', pigtails: '#B3245F', freckles: true },
+  hana: { label: 'Woman in a pink headscarf', bg: '#D9CCEE', skin: '#E8B48F', hair: '#E27A97', top: '#E27A97', scarf: true },
+  dina: { label: 'Woman with a black bob and a fringe', bg: '#FFB8A8', skin: '#F3CDB0', hair: '#1F1A20', top: '#3F7D58', bob: true, fringe: true },
+  malik: { label: 'Man with an afro', bg: '#CFE3B4', skin: '#7A4A2E', hair: '#1F1418', top: '#FFFFFF', afro: true },
+  salma: { label: 'Woman with a blonde ponytail', bg: '#C5DCF2', skin: '#F0C09A', hair: '#E3B04B', top: '#7A4B9A', ponytail: true },
+  fouad: { label: 'Older bald man with a white moustache and glasses', bg: '#F7C1D3', skin: '#D99B6C', hair: '#F4F0F2', top: '#3F7D58', bald: true, moustache: true, glasses: true },
+  amina: { label: 'Woman with braids and gold earrings', bg: '#F6D66B', skin: '#8A5534', hair: '#2B1A22', top: '#D9486E', braids: true, earrings: '#FFF1C4' },
+  youssef: { label: 'Boy in a woolly hat', bg: '#CDE7DD', skin: '#C98A5B', hair: '#2B1A22', top: INK, beanie: '#2F6F8F' },
+  layla: { label: 'Older woman with a grey bob and pearls', bg: '#FFC9A3', skin: '#E3B48C', hair: '#BDB6BE', top: '#2F6F8F', bob: true, earrings: '#FFFFFF', pearls: true },
 };
 
 // Drawn from a photo, so he has his own shapes.
@@ -55,12 +64,24 @@ function Figure({ who }) {
       {p.curls && [[27, 40], [30, 26], [42, 17], [58, 17], [70, 26], [73, 40], [25, 54], [75, 54]].map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r="12" fill={p.hair} />)}
       {p.bun && <circle cx="50" cy="16" r="11" fill={p.hair} />}
       {p.long && <path d="M24 46C24 16 76 16 76 46L79 78H21Z" fill={p.hair} />}
+      {p.afro && <circle cx="50" cy="37" r="30" fill={p.hair} />}
+      {p.bob && <path d="M24 46C22 14 78 14 76 46V63Q76 69 70 69H30Q24 69 24 63Z" fill={p.hair} />}
+      {p.ponytail && <path d="M60 25C74 14 92 24 90 46C89 58 86 66 78 72C81 60 78 48 68 40Z" fill={p.hair} />}
+      {p.pigtails && <><path d="M28 38C10 34 8 56 16 68C24 64 30 54 28 38ZM72 38C90 34 92 56 84 68C76 64 70 54 72 38Z" fill={p.hair} /><circle cx="26" cy="39" r="4" fill={p.pigtails} /><circle cx="74" cy="39" r="4" fill={p.pigtails} /></>}
       <path d="M14 104C14 80 32 74 50 74S86 80 86 104Z" fill={p.top} />
       <path d="M42 62H58V76C58 82 42 82 42 76Z" fill={p.skin} />
       <ellipse cx="50" cy="48" rx="21" ry="24" fill={p.skin} />
+      {p.pearls && [[40, 79], [44.5, 82.5], [50, 84], [55.5, 82.5], [60, 79]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.4" fill="#fff" />)}
+      {p.freckles && [[35, 55], [38, 57], [36.5, 59], [65, 55], [62, 57], [63.5, 59]].map(([x, y]) => <circle key={x} cx={x} cy={y} r=".9" fill="#C4774A" />)}
       {p.beard && <path d="M29 50C30 78 70 78 71 50C66 60 60 58 50 58S34 60 29 50Z" fill={p.hair} />}
       {p.scarf && <path fillRule="evenodd" d="M24 50C22 14 78 14 76 50C76 68 70 82 50 86C30 82 24 68 24 50ZM50 31C37 31 32 40 32 50C32 63 40 71 50 71S68 63 68 50C68 40 63 31 50 31Z" fill={p.hair} />}
-      {!p.scarf && !p.bald && <path d="M27 46C25 18 75 18 73 46C66 40 62 33 57 31C48 38 36 38 27 46Z" fill={p.hair} />}
+      {!p.scarf && !p.bald && !p.fringe && !p.afro && <path d="M27 46C25 18 75 18 73 46C66 40 62 33 57 31C48 38 36 38 27 46Z" fill={p.hair} />}
+      {p.afro && <path d="M27 48C24 14 76 14 73 48C70 38 62 33 50 33S30 38 27 48Z" fill={p.hair} />}
+      {p.fringe && <path d="M27 48C24 14 76 14 73 48L70 41H30Z" fill={p.hair} />}
+      {p.braids && [27, 73].map((x) => [48, 56, 64, 72, 80].map((y) => <ellipse key={`${x} ${y}`} cx={x} cy={y} rx="5" ry="5.5" fill={p.hair} />))}
+      {p.braids && <path d="M22.5 84H31.5M68.5 84H77.5" stroke="#FFC845" strokeWidth="3" strokeLinecap="round" />}
+      {p.earrings && <><circle cx={p.braids ? 34 : 29} cy="60" r="2.4" fill={p.earrings} /><circle cx={p.braids ? 66 : 71} cy="60" r="2.4" fill={p.earrings} /></>}
+      {p.beanie && <><circle cx="50" cy="13" r="5.5" fill="#FFC845" /><path d="M27 38C26 10 74 10 73 38Z" fill={p.beanie} /><rect x="25" y="31" width="50" height="10" rx="4" fill="#FFC845" /></>}
       {p.cap && <path d="M27 38C27 14 73 14 73 38H88C89 42 86 43 82 43H27Z" fill={p.cap} />}
       {p.moustache && <path d="M38 60C41 54 47 54 50 57C53 54 59 54 62 60C57 62 53 61 50 59C47 61 43 62 38 60Z" fill={p.hair} />}
       <circle cx="42" cy="48" r="2.6" fill="#2B1A22" /><circle cx="58" cy="48" r="2.6" fill="#2B1A22" />
