@@ -30,6 +30,10 @@ The people and medicines shown are made up.
 |---|---|---|---|
 | ![Today on a phone](docs/screenshots/phone-today.png) | ![One dose on a phone](docs/screenshots/phone-dose.png) | ![Week on a phone](docs/screenshots/phone-week.png) | ![Adding a medicine on a phone](docs/screenshots/phone-add.png) |
 
+| Your menu | Download steps | Starting a family |
+|---|---|---|
+| ![The You menu on a phone](docs/screenshots/phone-menu.png) | ![Steps for installing on an iPhone](docs/screenshots/phone-download.png) | ![Starting a family on a phone](docs/screenshots/phone-start.png) |
+
 ### Laptop
 
 | Week | Medicines |
@@ -43,37 +47,6 @@ The people and medicines shown are made up.
 | Adding a pet | Before the first medicine is added |
 |---|---|
 | ![Choosing an animal for a new pet](docs/screenshots/laptop-pets.png) | ![Empty medicine list on a laptop](docs/screenshots/laptop-empty.png) |
-
-<details>
-<summary>Original design mockups</summary>
-
-These were drawn before the app was built, so some details differ from the finished screens.
-
-| Today | Week |
-|---|---|
-| ![Today mockup](docs/design/laptop-today.png) | ![Week mockup](docs/design/laptop-week.png) |
-
-| Medicines | Family |
-|---|---|
-| ![Medicines mockup](docs/design/laptop-medicines.png) | ![Family mockup](docs/design/laptop-family.png) |
-
-</details>
-
-## Screen sizes
-
-| Width | Layout |
-|---|---|
-| Up to 800px | Navigation bar at the bottom. The week table scrolls sideways and keeps the medicine names in view. |
-| Above 800px | Navigation on the side |
-
-Sections are stacked in one column at every width, and the medicine form has its own page. The screens were checked in Chromium at seven widths from 320px to 1920px.
-
-## Sign-in and privacy
-
-- After 8 tries on an email, sign-in is blocked for 15 minutes. Devices that have signed in to that account before get their own 8 tries, so a stranger can't lock the owner out of them.
-- Signing out ends the session on the server too, so a copied cookie stops working.
-- Each family can only see its own members, pets, medicines and doses.
-- Sign-up still tells you when an email already has an account.
 
 ## Built with
 
