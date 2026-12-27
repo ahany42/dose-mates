@@ -59,13 +59,13 @@ function You() {
       {open && (
         <div className="you-menu" id="you-menu">
           <strong>{user.name}</strong>
-          <button onClick={() => { setOpen(false); setPicking(true); }}><Icon name="family" size={20} />Change picture</button>
+          <button onClick={() => { setOpen(false); setPicking(true); }}><Icon name="family" size={20} />Change avatar</button>
           <button disabled={out.busy} onClick={out.signOut}><Icon name="out" size={20} />Sign out</button>
           <Problem>{out.error}</Problem>
         </div>
       )}
       {picking && (
-        <Modal title="Change your picture" onClose={() => setPicking(false)}>
+        <Modal title="Change your avatar" onClose={() => setPicking(false)}>
           <FacePicker label="Tap the one you want" value={user.face} onChange={pick} />
           <Problem>{error}</Problem>
           <button className="btn ghost small" onClick={() => setPicking(false)}>Close</button>
@@ -97,7 +97,7 @@ function Shell() {
           {reminders.permission === 'default' && (
             <div className="side-card">
               <strong>Turn on reminders</strong>
-              <span>You'll get one when a dose is due, while DoseMates is open.</span>
+              <span>You'll get one when a dose is due, while Dose Mates is open.</span>
               <button className="btn small" onClick={reminders.ask}><Icon name="bell" size={20} />Turn on</button>
             </div>
           )}

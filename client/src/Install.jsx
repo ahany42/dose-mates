@@ -88,7 +88,7 @@ const SHEET = [['copy', 'Copy'], ['book', 'Add to Reading List'], ['bookmark', '
 const ShareSheet = () => (
   <Scene h={220}>
     <Page y={0} h={60} /><Box h={220} r={0} c="dim" /><Box x={8} y={40} w={W - 16} h={190} r={14} c="sheet" />
-    <AppIcon x={20} y={50} s={26} /><Text x={54} y={62} c="bold">DoseMates</Text><Text x={54} y={74} c="tiny">{HOST}</Text>
+    <AppIcon x={20} y={50} s={26} /><Text x={54} y={62} c="bold">Dose Mates</Text><Text x={54} y={74} c="tiny">{HOST}</Text>
     {SHEET.map(([icon, label], i) => (
       <g key={label}>
         {i === 3 ? <Ring x={16} y={80 + i * 32} w={W - 32} h={28} /> : <Box x={16} y={80 + i * 32} w={W - 32} h={28} r={8} c="screen" />}
@@ -101,7 +101,7 @@ const ShareSheet = () => (
 const Confirm = ({ title, yes }) => (
   <Scene h={150}>
     <Page y={0} h={150} /><Box h={150} r={0} c="dim" /><Box x={30} y={20} w={240} h={112} r={12} c="card" />
-    <Text x={46} y={44} c="bold">{title}</Text><AppIcon x={46} y={56} s={30} /><Text x={84} y={69}>DoseMates</Text><Text x={84} y={82} c="tiny">{HOST}</Text>
+    <Text x={46} y={44} c="bold">{title}</Text><AppIcon x={46} y={56} s={30} /><Text x={84} y={69}>Dose Mates</Text><Text x={84} y={82} c="tiny">{HOST}</Text>
     <Text x={160} y={113} at="middle">Cancel</Text><Ring x={190} y={92} w={70} h={34} r={17} /><Box x={194} y={96} w={62} h={26} r={13} c="yes" /><Text x={225} y={113} c="bold white" at="middle">{yes}</Text>
   </Scene>
 );
@@ -110,7 +110,7 @@ const AppleAdd = () => (
   <Scene h={116}>
     <Box h={116} r={0} c="bar" /><Text x={16} y={28}>Cancel</Text><Text x={150} y={28} c="bold" at="middle">Add to Home Screen</Text>
     <Ring x={W - 54} y={12} w={42} h={24} /><Text x={W - 33} y={28} c="bold" at="middle">Add</Text>
-    <Box x={12} y={46} w={W - 24} h={58} r={10} c="screen" /><AppIcon x={22} y={53} s={44} /><Text x={78} y={72}>DoseMates</Text><Text x={78} y={92} c="tiny">{HOST}</Text>
+    <Box x={12} y={46} w={W - 24} h={58} r={10} c="screen" /><AppIcon x={22} y={53} s={44} /><Text x={78} y={72}>Dose Mates</Text><Text x={78} y={92} c="tiny">{HOST}</Text>
   </Scene>
 );
 
@@ -121,7 +121,7 @@ const HomeScreen = () => (
       const x = 18 + (i % 5) * 56;
       const y = i < 5 ? 14 : 80;
       return i === 7
-        ? <g key={i}><Ring x={x - 9} y={y - 5} w={58} h={64} r={12} /><AppIcon x={x} y={y} s={40} /><Text x={x + 20} y={y + 53} c="tiny bold" at="middle">DoseMates</Text></g>
+        ? <g key={i}><Ring x={x - 9} y={y - 5} w={58} h={64} r={12} /><AppIcon x={x} y={y} s={40} /><Text x={x + 20} y={y + 53} c="tiny bold" at="middle">Dose Mates</Text></g>
         : <Box key={i} x={x} y={y} w={40} h={40} r={9} c="app" />;
     })}
   </Scene>
@@ -129,7 +129,7 @@ const HomeScreen = () => (
 
 const DesktopBar = ({ icon, menu }) => (
   <Scene h={112}>
-    <Box h={30} r={0} c="bar" /><Box x={10} y={6} w={124} h={24} r={7} c="screen" /><AppIcon x={18} y={11} s={14} /><Text x={38} y={22} c="tiny">DoseMates</Text>
+    <Box h={30} r={0} c="bar" /><Box x={10} y={6} w={124} h={24} r={7} c="screen" /><AppIcon x={18} y={11} s={14} /><Text x={38} y={22} c="tiny">Dose Mates</Text>
     <Glyph name="back" x={16} y={49} /><Glyph name="fwd" x={38} y={49} /><Glyph name="reload" x={60} y={49} />
     {icon ? <Box x={76} y={36} w={186} h={26} r={13} c="field" /> : <Ring x={74} y={34} w={190} h={30} r={15} />}<Text x={90} y={53} c="small">{HOST}</Text>
     {icon && <Spot x={246} y={49} r={12} />}{icon && <Glyph name={icon} x={246} y={49} />}<Glyph name={menu} x={282} y={49} />
@@ -151,7 +151,7 @@ const MacFileMenu = () => (
 const DesktopDone = () => (
   <Scene h={150}>
     <Box h={150} r={0} c="wall" /><Box x={40} y={14} w={220} h={84} r={8} c="card" /><Box x={40} y={14} w={220} h={20} r={8} c="bar" />
-    <AppIcon x={48} y={18} s={12} /><Text x={66} y={28} c="tiny">DoseMates</Text>
+    <AppIcon x={48} y={18} s={12} /><Text x={66} y={28} c="tiny">Dose Mates</Text>
     <Box x={52} y={46} w={80} h={8} r={3} c="line" /><Box x={52} y={62} w={180} h={6} r={3} c="faint" /><Box x={52} y={76} w={150} h={6} r={3} c="faint" />
     <Box y={114} h={36} r={0} c="bar" />{[70, 104, 138, 172].map((x) => <Box key={x} x={x} y={119} w={26} h={26} c="line" />)}
     <Ring x={202} y={115} w={34} h={34} /><AppIcon x={206} y={119} s={26} />
@@ -159,7 +159,7 @@ const DesktopDone = () => (
 );
 
 // Each step is [what to do, its drawing].
-const HOME = [<>DoseMates is now on your home screen. Open it from there.</>, <HomeScreen />];
+const HOME = [<>Dose Mates is now on your home screen. Open it from there.</>, <HomeScreen />];
 const APPLE_END = [
   [<>Scroll down the list and tap <b>Add to Home Screen</b>. If it isn't there, tap <b>View More</b> or <b>Edit Actions</b> first.</>, <ShareSheet />],
   [<>Tap <b>Add</b> at the top.</>, <AppleAdd />],
@@ -169,7 +169,7 @@ const TAB = ['plus', 'New tab'];
 const HISTORY = ['clock', 'History'];
 const DOWNLOADS = ['down', 'Downloads'];
 const SAFARI_BAR = ['back', 'fwd', 'share', 'book', 'tabs'];
-const DONE = [<>DoseMates opens in its own window, and you can find it with your other apps.</>, <DesktopDone />];
+const DONE = [<>Dose Mates opens in its own window, and you can find it with your other apps.</>, <DesktopDone />];
 const chrome = [
   [<>At the end of the address bar, click the <b>install</b> icon: a small screen with an arrow.</>, <DesktopBar icon="install" menu="kebab" />],
   [<>No icon? Open the <b>⋮</b> menu, then <b>Cast, save, and share</b>, then <b>Install page as app</b>.</>, <Menu rows={[TAB, HISTORY, DOWNLOADS, ['share', 'Cast, save, and share']]} sub={[['install', 'Install page as app…'], ['open', 'Create shortcut…']]} />],
@@ -212,11 +212,11 @@ const GUIDES = {
     [<>Click <b>Add</b>.</>, <Confirm title="Add to Dock" yes="Add" />], DONE,
   ] },
   unsupported: { name: 'This browser', copy: true, steps: [
-    [<>This browser can't install DoseMates. Copy the address.</>, <DesktopBar menu="burger" />],
+    [<>This browser can't install Dose Mates. Copy the address.</>, <DesktopBar menu="burger" />],
     [<>Paste it into Chrome or Edge, sign in, and click <b>Download now</b> there.</>, <DesktopBar menu="kebab" />],
   ] },
   inApp: { name: 'Inside another app', copy: true, steps: [
-    [<>You're viewing DoseMates inside another app, which can't install it. Tap <b>⋯</b> or <b>⋮</b> at the top.</>, <PhoneTop icons={['dots']} on={0} />],
+    [<>You're viewing Dose Mates inside another app, which can't install it. Tap <b>⋯</b> or <b>⋮</b> at the top.</>, <PhoneTop icons={['dots']} on={0} />],
     [<>Tap <b>Open in browser</b>, or copy the address and paste it into your browser. Then sign in and tap <b>Download now</b> there.</>, <Menu rows={[['reload', 'Refresh'], ['copy', 'Copy link'], ['share', 'Share'], ['open', 'Open in browser']]} />],
   ] },
 };
@@ -245,7 +245,7 @@ function Guide({ onClose }) {
     try { await navigator.clipboard.writeText(window.location.origin); setCopied('Copied'); } catch { setCopied(window.location.origin); }
   };
   return (
-    <Modal className="guide" title="Download DoseMates" onClose={onClose}>
+    <Modal className="guide" title="Download Dose Mates" onClose={onClose}>
       <small>{name}</small>
       <ol>{steps.map(([text, drawing], i) => <li key={i}><p>{text}</p>{drawing}</li>)}</ol>
       {note && <p className="summary">{note}</p>}

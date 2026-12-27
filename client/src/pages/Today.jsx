@@ -19,9 +19,8 @@ export default function Today() {
   const [next, ...later] = due;
   const given = done.filter((d) => d.status === 'given').length;
   const tomorrow = data.items.filter((d) => d.date !== now.date).slice(0, Math.max(0, 4 - later.length));
-  // Whoever gives or gave a dose today, or just you when nobody is down for one.
-  const helpers = [...new Set(today.map((d) => (d.status === 'due' ? d.giver : d.by)))].map(person).filter(Boolean);
-  const faces = helpers.length ? helpers : [person(user.id)];
+  // Everyone else who gives or gave a dose today. Your own picture is already in the menu.
+  const helpers = [...new Set(today.map((d) => (d.status === 'due' ? d.giver : d.by)))].map(person).filter((m) => m && m.id !== user.id);
   const late = next ? lateBy(next, now) : 0;
   const give = () => action.run(async () => { try { await mark(next, 'given'); } finally { await reload(); } });
 
@@ -34,9 +33,9 @@ export default function Today() {
         <div className="grow"><h1>{family.patientName}'s {weekday(now.date)}</h1>
           <p>{longDate(now.date)}. {today.length ? `${given} of ${today.length} doses given.` : 'No doses today.'}</p></div>
         <Capsules done={done.length} total={today.length} />
-        <ul className="helpers" aria-label={helpers.length ? 'Giving medicine today' : 'You'}>{faces.map((m) => (
-          <li key={m.id}><Face who={m.face} size={56} /><small>{m.id === user.id ? 'You' : m.name}</small></li>
-        ))}</ul>
+        {helpers.length > 0 && <ul className="helpers" aria-label="Also giving medicine today">{helpers.map((m) => (
+          <li key={m.id}><Face who={m.face} size={56} /><small>{m.name}</small></li>
+        ))}</ul>}
       </header>
       <Problem>{action.error || error}</Problem>
       <section className="hero">
@@ -60,8 +59,8 @@ export default function Today() {
             </>
           )}
           <ul className="mates" aria-label="Everyone in the family">
-            {family.members.slice(0, MATES).map((m) => <li key={m.id} title={m.name}><Face who={m.face} size={44} /><span className="hidden">{m.name}</span></li>)}
-            {family.members.length > MATES && <li className="more">+{family.members.length - MATES}<span className="hidden"> more</span></li>}
+            {family.members.slice(0, MATES).map((m) => <li key={m.id} title={m.name}><Face who={m.face} size={44} /><small>{m.name}</small></li>)}
+            {family.members.length > MATES && <li><span className="more">+{family.members.length - MATES}</span><small>more</small></li>}
           </ul>
         </div>
         <HeroArt who={next ? taker(next).face : family.patientFace} />

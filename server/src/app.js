@@ -18,7 +18,7 @@ app.use('/api', (req, res, next) => {
   const missing = ['POSTGRES_URL', 'JWT_SECRET'].filter((name) => !process.env[name]);
   if (missing.length) {
     console.error(`Missing environment variables: ${missing.join(', ')}`);
-    return res.status(503).json({ error: "DoseMates isn't set up yet." });
+    return res.status(503).json({ error: "Dose Mates isn't set up yet." });
   }
   return next();
 });

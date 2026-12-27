@@ -7,10 +7,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'icon-192.png'],
+      includeAssets: ['icon.svg', 'favicon.ico', 'apple-touch-icon.png'],
       manifest: {
-        name: 'DoseMates',
-        short_name: 'DoseMates',
+        name: 'Dose Mates',
+        short_name: 'Dose Mates',
         description: "Look after a relative's medicine together.",
         start_url: '/',
         display: 'standalone',

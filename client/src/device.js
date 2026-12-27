@@ -41,7 +41,7 @@ async function notify(dose, title, tag) {
   else new Notification(title, options);
 }
 
-// Reminds this person while DoseMates is open in a tab or its own window.
+// Reminds this person while Dose Mates is open in a tab or its own window.
 export function useReminders(session) {
   const canAsk = 'Notification' in window;
   const [permission, setPermission] = useState(canAsk ? Notification.permission : 'unsupported');

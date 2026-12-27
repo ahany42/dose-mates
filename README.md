@@ -1,4 +1,4 @@
-# DoseMates
+# Dose Mates
 
 A shared medicine tracker for families looking after a relative and their pets. Everyone can see what's due, who gave it and whose turn is next, so no dose is missed or given twice.
 
@@ -8,7 +8,7 @@ A shared medicine tracker for families looking after a relative and their pets. 
 
 ## What it does
 
-- **Today:** shows the dose that's due now, what's been given and by whom, and what's coming up. The faces at the top are the people giving medicine that day.
+- **Today:** shows the dose that's due now, what's been given and by whom, and what's coming up. The faces at the top are the other people giving medicine that day.
 - **No double doses:** each dose can only be marked once. If two people tap at the same moment, the second one is told who got there first.
 - **Week:** shows who gives each medicine every day. If nobody is down for a dose, anyone can cover it.
 - **Flexible schedules:** up to 12 times a day, every day, every few days or on certain weekdays.
@@ -17,7 +17,7 @@ A shared medicine tracker for families looking after a relative and their pets. 
 - **Family code:** the Family page always shows the code relatives use to join. The person who started the family can remove members, which also changes the code.
 - **Pets:** a family can add up to 30 pets, each with its own medicines. Pets don't have accounts. There are 53 animal pictures, from dogs and cats to parrots, geckos, axolotls, tarantulas and llamas.
 - **Pictures:** everyone picks one of 14 faces. You can change yours from the **You** menu at the top left, which also has **Sign out**.
-- **Reminders:** a notification when a dose is due or missed. They only appear while DoseMates is open.
+- **Reminders:** a notification when a dose is due or missed. They only appear while Dose Mates is open.
 - **Installable:** it's a PWA. **Download now** installs it where the browser allows that, and shows drawn steps for the person's own phone or browser where it doesn't.
 
 ## Screenshots
@@ -90,4 +90,4 @@ Databases that aren't on `localhost` must use Supabase's certificate, which the 
 
 ## Please note
 
-DoseMates helps a family stay organised. It isn't medical advice, and it shouldn't be the only reminder for important medicine.
+Dose Mates helps a family stay organised. It isn't medical advice, and it shouldn't be the only reminder for important medicine.
