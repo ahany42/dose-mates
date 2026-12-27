@@ -8,7 +8,7 @@ import {
 import { nowIn } from './schedule.js';
 
 const FACES = [
-  'sara', 'omar', 'lina', 'adam', 'rose', 'sam', 'mona', 'zahra', 'maya', 'nora', 'jo', 'karim', 'leo', 'ziad',
+  'sara', 'omar', 'lina', 'adam', 'rose', 'sam', 'mona', 'zahra', 'maya', 'nora', 'jo', 'karim', 'leo', 'ziad', 'nabil',
 ];
 const SPECIES = [
   'dog', 'labrador', 'dalmatian', 'husky', 'poodle', 'pug', 'cat', 'greycat', 'blackcat', 'whitecat', 'siamese',

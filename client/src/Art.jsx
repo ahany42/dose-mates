@@ -17,11 +17,38 @@ export const PEOPLE = {
   karim: { label: 'Bald man with a beard', bg: '#F6D66B', skin: '#B87A4E', hair: '#2B1A22', top: '#3F7D58', bald: true, beard: true },
   leo: { label: 'Man with a moustache', bg: '#D5E8A8', skin: '#E3B48C', hair: '#6B4226', top: '#B3245F', moustache: true },
   ziad: { label: 'Boy in a cap', bg: '#FFB8A8', skin: '#D99B6C', hair: '#2B1A22', top: '#FFFFFF', cap: '#2F6F8F' },
+  nabil: { label: 'Man with black and grey hair and beard, glasses and a blazer', bg: '#A9C9C4', portrait: true },
 };
+
+// Drawn from a photo, so he has his own shapes.
+const Nabil = () => (
+  <>
+    <path d="M5 104C6 86 18 80 35 75H65C82 80 94 86 95 104Z" fill="#5A544B" />
+    <path d="M73 77.5L81 80.5Q87 90 88 104H80Q79 90 73 77.5Z" fill="#26232B" />
+    <path d="M36 74H64L70 104H30Z" fill="#1F1A20" />
+    <path d="M34 75L22 85L27 89L23 92L38 104H41ZM66 75L75 85L71 89L74 92L64 104H60Z" fill="#454037" />
+    <path d="M37 62H63V77Q58 85 50 85T37 77Z" fill="#D39C78" />
+    <path d="M36 74L50 85L42 93L32 80ZM64 74L50 85L58 93L68 80Z" fill="#352F39" />
+    <path d="M50 86V104" stroke="#46404A" strokeWidth="1.2" /><circle cx="51.5" cy="95" r="1.2" fill="#D8D3D6" />
+    <ellipse cx="29" cy="47" rx="4" ry="7" fill="#DE9F7F" /><ellipse cx="71" cy="47" rx="4" ry="7" fill="#DE9F7F" />
+    <path d="M30 34C30 17 70 17 70 34V55C70 67 61 75 50 75S30 67 30 55Z" fill="#E8B48F" />
+    <path d="M29.5 41C27 26 34 15 50 15S73 26 70.5 41L68.5 36C68 29 65 25 60 23.5Q50 21 40 23.5C35 25 32 29 31.5 36Z" fill="#2B272C" />
+    <path d="M35 25Q36.5 21.5 39.5 19.5M38 23.2Q39.5 20.5 42.5 18.3M42.5 21.8Q43.5 19 46.5 17M46 20.5Q47 18.5 49 17.5M49.5 21.3Q50.5 18.5 53.5 16.8M54 20.8Q55 19 57 18.2M57 22Q58.5 19.8 60.5 19.2M61.5 23Q62.5 21.5 64 21.3M65 25.5Q65.5 24.3 66.5 24" fill="none" stroke="#A39D9F" strokeWidth=".75" strokeLinecap="round" />
+    <path fillRule="evenodd" d="M30 49V55C30 67 39 75 50 75S70 67 70 55V49C69 56 66 60 61 58C58 54.5 54 54 50 55C46 54 42 54.5 39 58C34 60 31 56 30 49ZM42 59Q50 61 58 59Q58 65 50 65T42 59Z" fill="#3B363A" />
+    <path d="M39.5 60.5C41 55 46 54.5 50 56C54 54.5 59 55 60.5 60.5Q56 58 50 58.5Q44 58 39.5 60.5Z" fill="#2B272C" />
+    <path d="M31.5 57L32.5 61M34 61.5L35.5 65.5M36.5 60.5L38 64M37.5 67L40 70M40 64L41.5 67.5M43 68L44.5 71.5M46.5 67L47.2 70M50 68.5V72.5M53.5 67L52.8 70M57 68L55.5 71.5M60 64L58.5 67.5M62.5 67L60 70M63.5 60.5L62 64M66 61.5L64.5 65.5M68.5 57L67.5 61M43.5 57.8L45.5 56.7M56.5 57.8L54.5 56.7" fill="none" stroke="#A39D9F" strokeWidth=".75" strokeLinecap="round" />
+    <path d="M36 37.5Q41 35.5 46 37M54 37Q59 35.5 64 37.5" fill="none" stroke="#2B272C" strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="41" cy="45" r="2.3" fill="#2B1A22" /><circle cx="59" cy="45" r="2.3" fill="#2B1A22" />
+    <path d="M46.5 51.5Q50 54.5 53.5 51.5" fill="none" stroke="#C98B69" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M33 40.5H48L47 48.5Q46.5 51 44 51H37.5Q35 51 34.5 48.5ZM52 40.5H67L65.5 48.5Q65 51 62.5 51H56Q53.5 51 53 48.5ZM48 42H52M33 41.5L29.5 42.5M67 41.5L70.5 42.5" fill="none" stroke="#1F1A20" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M43 60Q50 63.5 57 60" fill="none" stroke="#A5524C" strokeWidth="2" strokeLinecap="round" />
+  </>
+);
 
 function Figure({ who }) {
   if (PETS[who]) return <PetFigure who={who} />;
   const p = PEOPLE[who] ?? PEOPLE.sara;
+  if (p.portrait) return <Nabil />;
   return (
     <>
       {p.scarf && <path d="M20 50C18 10 82 10 80 50C80 66 84 78 88 90H12C16 78 20 66 20 50Z" fill={p.hair} />}
