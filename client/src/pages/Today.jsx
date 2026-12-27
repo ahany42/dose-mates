@@ -4,6 +4,8 @@ import { Face, HeroArt, Icon } from '../Art.jsx';
 import { amountText, clock, dosePath, foodText, lateBy, longDate, weekday } from '../format.js';
 import { Capsules, DoseRow, Empty, Problem, mark, useAction, useFamily } from '../parts.jsx';
 
+const MATES = 5; // Faces shown in the banner before the rest become a number.
+
 export default function Today() {
   const { family, user, person, turnOf, taker } = useFamily();
   const { data, error, reload } = useApi('/schedule?days=2');
@@ -57,6 +59,10 @@ export default function Today() {
               {!data.items.length && <div className="actions"><Link className="btn" to="/medicines/new"><Icon name="plus" />Add a medicine</Link></div>}
             </>
           )}
+          <ul className="mates" aria-label="Everyone in the family">
+            {family.members.slice(0, MATES).map((m) => <li key={m.id} title={m.name}><Face who={m.face} size={44} /><span className="hidden">{m.name}</span></li>)}
+            {family.members.length > MATES && <li className="more">+{family.members.length - MATES}<span className="hidden"> more</span></li>}
+          </ul>
         </div>
         <HeroArt who={next ? taker(next).face : family.patientFace} />
       </section>

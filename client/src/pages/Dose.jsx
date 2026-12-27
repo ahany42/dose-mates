@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
-import { useApi } from '../api.js';
+import { peek, useApi } from '../api.js';
 import { Face, HeroArt, Icon } from '../Art.jsx';
 import { snooze } from '../device.js';
 import { amountText, clock, clockAt, foodText, lateBy, longDate, sameDose } from '../format.js';
@@ -11,7 +11,7 @@ export default function Dose() {
   const time = `${digits.slice(0, 2)}:${digits.slice(2)}`;
   const { family, user, person, nameOf, taker } = useFamily();
   const { permission } = useOutletContext();
-  const { data, error, reload } = useApi(`/schedule?from=${date}`);
+  const { data, error, reload } = useApi(`/schedule?from=${date}`, peek((d) => d.items?.some((i) => sameDose(i, { medicine, date, time }))));
   const action = useAction();
   const [snoozed, setSnoozed] = useState(false);
   const back = <Link className="round" to="/" aria-label="Back to today"><Icon name="back" /></Link>;

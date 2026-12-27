@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Face, Icon, PEOPLE } from './Art.jsx';
 import { PETS, PET_GROUPS } from './Pets.jsx';
@@ -84,6 +84,23 @@ export const FacePicker = ({ label, value, onChange }) => (
     ))}
   </fieldset>
 );
+
+export function Modal({ title, className = '', onClose, children }) {
+  const dialog = useRef(null);
+  const heading = useRef(null);
+  useEffect(() => {
+    const box = dialog.current;
+    box.showModal();
+    heading.current.focus({ preventScroll: true });
+    return () => box.close();
+  }, []);
+  return (
+    <dialog className={`modal ${className}`} ref={dialog} onClose={() => !dialog.current?.open && onClose()} aria-labelledby="modal-title">
+      <h2 id="modal-title" ref={heading} tabIndex={-1}>{title}</h2>
+      {children}
+    </dialog>
+  );
+}
 
 export const SpeciesPicker = ({ value, onChange }) => Object.entries(PET_GROUPS).map(([group, ids]) => (
   <fieldset className="faces" key={group}><legend>{group}</legend>

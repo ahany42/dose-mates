@@ -49,11 +49,10 @@ export function Setup() {
   const { busy, error, run } = useAction();
   const [mode, setMode] = useState('new');
   const [face, setFace] = useState('sara');
-  const [patientFace, setPatientFace] = useState('rose');
   const submit = (event) => {
     event.preventDefault();
     const form = Object.fromEntries(new FormData(event.currentTarget));
-    const body = { ...form, face, patientFace, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+    const body = { ...form, face, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
     run(async () => setSession(await api(mode === 'new' ? '/family' : '/family/join', { method: 'POST', body })));
   };
   const signOut = () => run(async () => { await api('/auth/logout', { method: 'POST' }); setSession(null); });
@@ -62,13 +61,12 @@ export function Setup() {
       <form className="start-body card" onSubmit={submit}>
         <h1>Hello, {session.user.name}</h1>
         <Chips label="Start or join" value={mode} onChange={setMode} options={[['new', 'Start a family'], ['join', 'I have a code']]} />
-        {mode === 'new' ? (
+        {mode === 'join' && (
           <>
-            <Field label="Who are you caring for?" id="patientName" name="patientName" placeholder="Their name" maxLength={40} required />
-            <FacePicker label="Their picture" value={patientFace} onChange={setPatientFace} />
+            <Field label="Invite code" id="code" name="code" autoComplete="off" autoCapitalize="characters" maxLength={20} required />
+            <Field label="Who you are to them" id="relation" name="relation" placeholder="Daughter, son, neighbour" maxLength={30} />
           </>
-        ) : <Field label="Invite code" id="code" name="code" autoComplete="off" autoCapitalize="characters" maxLength={20} required />}
-        <Field label="You are their" id="relation" name="relation" placeholder="Daughter, son, neighbour" maxLength={30} />
+        )}
         <FacePicker label="Your picture" value={face} onChange={setFace} />
         <Problem>{error}</Problem>
         <button className="btn" disabled={busy}>{mode === 'new' ? 'Start the family' : 'Join the family'}</button>

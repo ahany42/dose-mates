@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../api.js';
 import { Face, Icon, PEOPLE } from '../Art.jsx';
@@ -8,7 +8,9 @@ import { Empty, Problem, cover, useAction, useFamily } from '../parts.jsx';
 export default function Week() {
   const { family, user, person, nameOf, taker } = useFamily();
   const [from, setFrom] = useState(null);
-  const { data, error, reload } = useApi(`/schedule?days=7${from ? `&from=${from}` : ''}`);
+  const shown = useRef(null); // The week on screen stays until the next one arrives.
+  const { data, error, reload } = useApi(`/schedule?days=7${from ? `&from=${from}` : ''}`, shown.current);
+  shown.current = data;
   const action = useAction();
   if (!data) return <Problem>{error}</Problem>;
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Icon } from './Art.jsx';
+import { useState } from 'react';
 import { useInstall } from './device.js';
+import { Modal } from './parts.jsx';
 
 // Steps for installing the app, one guide per device and browser. The drawings are sketches of each browser's screens.
 const W = 300;
@@ -240,29 +240,20 @@ function guideFor() {
 
 function Guide({ onClose }) {
   const { name, steps, note, copy } = GUIDES[guideFor()];
-  const dialog = useRef(null);
-  const title = useRef(null);
   const [copied, setCopied] = useState(null);
-  useEffect(() => {
-    const box = dialog.current;
-    box.showModal();
-    title.current.focus({ preventScroll: true });
-    return () => box.close();
-  }, []);
   const copyLink = async () => {
     try { await navigator.clipboard.writeText(window.location.origin); setCopied('Copied'); } catch { setCopied(window.location.origin); }
   };
   return (
-    <dialog className="guide" ref={dialog} onClose={(event) => event.target === dialog.current && !dialog.current.open && onClose()} aria-labelledby="guide-title">
-      <h2 id="guide-title" ref={title} tabIndex={-1}>Download DoseMates</h2>
+    <Modal className="guide" title="Download DoseMates" onClose={onClose}>
       <small>{name}</small>
       <ol>{steps.map(([text, drawing], i) => <li key={i}><p>{text}</p>{drawing}</li>)}</ol>
       {note && <p className="summary">{note}</p>}
       <div className="actions">
         {copy && <button className="btn small" onClick={copyLink} aria-live="polite">{copied ?? 'Copy address'}</button>}
-        <button className="btn ghost small" onClick={() => dialog.current.close()}>Close</button>
+        <button className="btn ghost small" onClick={onClose}>Close</button>
       </div>
-    </dialog>
+    </Modal>
   );
 }
 
@@ -273,7 +264,7 @@ export default function Download() {
   if (installed) return null;
   return (
     <>
-      <button className="btn small" onClick={async () => { if (!(await install())) setOpen(true); }}><Icon name="install" size={20} />Download now</button>
+      <button className="btn tiny" onClick={async () => { if (!(await install())) setOpen(true); }}>Download now</button>
       {open && <Guide onClose={() => setOpen(false)} />}
     </>
   );

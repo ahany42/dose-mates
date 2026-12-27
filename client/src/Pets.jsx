@@ -53,7 +53,6 @@ export const PETS = {
   cow: { label: 'Cow', group: 'Farm animals', bg: '#BFDDE8', fur: '#FFFFFF', ears: 'side', ear: '#F3C2C6', horns: '#E9D9B8', patch: DARK, muzzle: '#F7B9BE', nostrils: true },
   goat: { label: 'Goat', group: 'Farm animals', bg: '#FFB8A8', fur: '#EFE6DC', ears: 'side', ear: '#E2B9A8', horns: '#A79583', muzzle: '#FFFFFF', beard: '#D3C5B6', tall: true },
   sheep: { label: 'Sheep', group: 'Farm animals', bg: '#D5E8A8', fur: '#4B414F', ears: 'side', ear: '#6B5F70', wool: '#FFFFFF', muzzle: '#5F5464', mouth: '#FFFFFF', eye: '#FFFFFF' },
-  pig: { label: 'Pig', group: 'Farm animals', bg: '#CDE7DD', fur: '#F6AFBB', ears: 'fold', ear: '#E78A9B', muzzle: '#EC8FA1', nostrils: true },
   camel: { label: 'Camel', group: 'Farm animals', bg: '#C5DCF2', fur: '#D9AC6D', ears: 'round', ear: '#B9854A', tall: true, muzzle: '#EBCB9A', wool: '#B9854A', nostrils: true },
   llama: { label: 'Llama', group: 'Farm animals', bg: '#E6D2F0', fur: '#F6EBDD', ears: 'up', ear: '#F3C3B4', tall: true, muzzle: '#FFFFFF', wool: '#EAD7BF' },
 };

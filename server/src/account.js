@@ -15,7 +15,7 @@ const SPECIES = [
   'rabbit', 'brownrabbit', 'hamster', 'guineapig', 'mouse', 'rat', 'chinchilla', 'ferret', 'hedgehog', 'squirrel',
   'parrot', 'budgie', 'bluebudgie', 'cockatiel', 'cockatoo', 'canary', 'pigeon', 'chicken', 'duck', 'goose',
   'tortoise', 'turtle', 'lizard', 'beardeddragon', 'chameleon', 'snake', 'cornsnake', 'frog', 'axolotl', 'goldfish',
-  'betta', 'clownfish', 'snail', 'crab', 'spider', 'horse', 'donkey', 'cow', 'goat', 'sheep', 'pig', 'camel',
+  'betta', 'clownfish', 'snail', 'crab', 'spider', 'horse', 'donkey', 'cow', 'goat', 'sheep', 'camel',
   'llama',
 ];
 const MAX_PETS = 30;
@@ -103,14 +103,13 @@ async function joinFamily(user, me, familyId) {
 
 family.post('/', async (req, res) => {
   if (req.user.family) fail(409, "You're already in a family.");
-  const patientName = text(req.body.patientName, 'Their name', { max: 40 });
-  const patientFace = oneOf(req.body.patientFace, FACES, 'Picture');
   const me = profile(req.body);
   const timezone = text(req.body.timezone, 'Time zone', { max: 60 });
   try { new Intl.DateTimeFormat('en', { timeZone: timezone }); } catch { fail(400, "Time zone isn't valid."); }
+  // The medicines are for whoever starts the family, so it takes their name and picture.
   const created = await one(
     `insert into dosemates.families (patient_name, patient_face, timezone, invite_code, owner_id)
-    values ($1, $2, $3, $4, $5) returning id`, [patientName, patientFace, timezone, newCode(), req.user.id],
+    values ($1, $2, $3, $4, $5) returning id`, [req.user.name, me.face, timezone, newCode(), req.user.id],
   );
   res.status(201).json(await session(await joinFamily(req.user, me, created.id)));
 });
@@ -129,6 +128,17 @@ family.patch('/', requireFamily, async (req, res) => {
   const missedAfter = req.body.missedAfter === undefined ? null : whole(req.body.missedAfter, 'Minutes', 5, 240);
   await one('update dosemates.families set missed_after = coalesce($2, missed_after) where id = $1', [req.family.id, missedAfter]);
   res.json(await session(req.user));
+});
+
+family.patch('/me', requireFamily, async (req, res) => {
+  const face = oneOf(req.body.face, FACES, 'Picture');
+  // Someone whose own medicines the family tracks has the same picture there.
+  const user = await one(
+    `with own as (
+      update dosemates.families set patient_face = $2 where owner_id = $1 and patient_name = $3
+    ) update dosemates.users set face = $2 where id = $1 returning ${USER}`, [req.user.id, face, req.user.name],
+  );
+  res.json(await session(user));
 });
 
 family.post('/pets', requireFamily, async (req, res) => {

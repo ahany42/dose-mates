@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { PETS, PetFigure } from './Pets.jsx';
 
 const INK = '#3A1D3F';
@@ -61,14 +62,14 @@ export const HeroArt = ({ who }) => (
 );
 
 export const Logo = () => (
-  <span className="logo">
+  <Link className="logo" to="/" aria-label="Dose Mates, home">
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-35 20 20)"><rect x="2" y="11" width="36" height="18" rx="9" fill="#fff" /><path d="M20 11H29A9 9 0 0129 29H20Z" fill="#B3245F" /></g></svg>
-    DoseMates
-  </span>
+    Dose Mates
+  </Link>
 );
 
 const PATHS = {
-  check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', close: 'M6 6l12 12M18 6L6 18',
+  check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', down: 'M6 9l6 6 6-6', close: 'M6 6l12 12M18 6L6 18',
   today: 'M12 8a4 4 0 100 8 4 4 0 000-8M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
   week: 'M7 5h10a3 3 0 013 3v9a3 3 0 01-3 3H7a3 3 0 01-3-3V8a3 3 0 013-3zM4 10h16M8 3v4M16 3v4',
   pill: 'M6.5 8h11a4 4 0 010 8h-11a4 4 0 010-8zM12 8v8',
