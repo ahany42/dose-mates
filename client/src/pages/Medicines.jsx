@@ -97,10 +97,10 @@ function MedicineForm({ med, onDone }) {
       </div>
 
       <div className="group"><span className="label">For how long</span>
-        <Chips label="For how long" value={!byLength ? duration.type : customLength ? 'custom' : lengthKey} onChange={setLength} options={[['ongoing', 'No end date'], ...LENGTHS, ['custom', 'Other length'], ['doses', 'Set doses']]} />
+        <Chips label="For how long" value={!byLength ? duration.type : customLength ? 'custom' : lengthKey} onChange={setLength} options={[['ongoing', 'No end date'], ...LENGTHS, ['custom', 'Other length'], ['doses', 'How many times']]} />
         {byLength && customLength && <div className="inline"><input type="number" aria-label="Length" min="1" max={{ days: 730, weeks: 104, months: 24 }[duration.type]} required value={duration.value} onChange={(e) => set({ duration: { ...duration, value: number(e.target.value) } })} />
           <select aria-label="Unit" value={duration.type} onChange={(e) => set({ duration: { ...duration, type: e.target.value } })}><option value="days">days</option><option value="weeks">weeks</option><option value="months">months</option></select></div>}
-        {duration.type === 'doses' && <div className="inline"><input id="doses" type="number" min="1" max="1000" required value={duration.value} onChange={(e) => set({ duration: { ...duration, value: number(e.target.value) } })} /><label htmlFor="doses">doses in total</label></div>}
+        {duration.type === 'doses' && <div className="inline"><input id="doses" type="number" min="1" max="1000" required value={duration.value} onChange={(e) => set({ duration: { ...duration, value: number(e.target.value) } })} /><label htmlFor="doses">times in total</label></div>}
         <Field label="First day" type="date" {...text('startDate')} required />
       </div>
 

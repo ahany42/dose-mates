@@ -4,33 +4,28 @@ import { amountText, clock, dosePath, lateBy, takerOf } from './format.js';
 
 // The browser offers installing once, early, so keep the offer until someone asks for it.
 let offer = null;
-const changed = () => window.dispatchEvent(new Event('install-changed'));
-window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); offer = event; changed(); });
-window.addEventListener('appinstalled', () => { offer = null; changed(); });
+window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); offer = event; });
+window.addEventListener('appinstalled', () => { offer = null; });
 
 const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const isApple = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function useInstall() {
-  const read = () => {
-    if (standalone()) return 'installed';
-    if (offer) return 'ready';
-    return isApple ? 'apple' : 'unavailable';
-  };
-  const [state, setState] = useState(read);
+  const [installed, setInstalled] = useState(standalone);
   useEffect(() => {
-    const update = () => setState(read());
-    window.addEventListener('install-changed', update);
-    return () => window.removeEventListener('install-changed', update);
+    const update = () => setInstalled(true);
+    window.addEventListener('appinstalled', update);
+    return () => window.removeEventListener('appinstalled', update);
   }, []);
+  // Resolves to false when the browser has nothing to show, so the caller can give the steps instead.
   const install = async () => {
     const current = offer;
-    if (!current) return;
+    if (!current) return false;
     offer = null;
     await current.prompt();
-    changed();
+    if ((await current.userChoice).outcome === 'accepted') setInstalled(true);
+    return true;
   };
-  return { state, install };
+  return { installed, install };
 }
 
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };

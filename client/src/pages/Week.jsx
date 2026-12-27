@@ -40,7 +40,7 @@ export default function Week() {
   return (
     <>
       <header className="top">
-        <div className="grow"><h1>{data.from === now.date ? 'This week' : 'Week'}</h1><p>{longDate(days[0])} to {longDate(days[6])}. Everyone can see whose turn it is.</p></div>
+        <div className="grow"><h1>{data.from === now.date ? 'This week' : data.from > now.date ? 'Upcoming' : 'Past'}</h1><p>{longDate(days[0])} to {longDate(days[6])}. Everyone can see whose turn it is.</p></div>
         <div className="actions">
           <button className="round line" aria-label="Previous week" onClick={() => setFrom(addDays(data.from, -7))}><Icon name="back" /></button>
           <button className="round line" aria-label="Next week" onClick={() => setFrom(addDays(data.from, 7))}><Icon name="next" /></button>
@@ -55,7 +55,7 @@ export default function Week() {
           ))}</tbody>
         </table></div>
       ) : (
-        <Empty icon="week" title="No doses this week" text={`Nothing is planned from ${longDate(days[0])} to ${longDate(days[6])}.`}>
+        <Empty icon="week" title={data.from === now.date ? 'No doses this week' : 'No doses'} text={`Nothing ${data.from < now.date ? 'was' : 'is'} planned from ${longDate(days[0])} to ${longDate(days[6])}.`}>
           <Link className="btn" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
         </Empty>
       )}

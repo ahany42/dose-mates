@@ -17,7 +17,7 @@ A shared medicine tracker for families looking after a relative and their pets. 
 - **Pets:** a family can add up to 30 pets, each with its own medicines. Pets don't have accounts. There are 54 animal pictures, from dogs and cats to parrots, geckos, axolotls, tarantulas and llamas.
 - **Pictures:** everyone picks one of 14 faces, for themselves and for the relative they look after.
 - **Reminders:** a notification when a dose is due or missed. They only appear while DoseMates is open.
-- **Installable:** it's a PWA, so it can be installed on a phone or laptop like any other app.
+- **Installable:** it's a PWA. **Download now** installs it where the browser allows that, and shows drawn steps for the person's own phone or browser where it doesn't.
 
 ## Screenshots
 

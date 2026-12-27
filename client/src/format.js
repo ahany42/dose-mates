@@ -24,7 +24,7 @@ export function frequencyText({ frequency }) {
 }
 export function durationText({ duration }) {
   if (duration.type === 'ongoing') return 'ongoing';
-  if (duration.type === 'doses') return `${plural(duration.value, 'dose')} in total`;
+  if (duration.type === 'doses') return `${plural(duration.value, 'time')} in total`;
   return `for ${plural(duration.value, duration.type.slice(0, -1))}`;
 }
 export const amountText = (d) => [d.amount, d.strength].filter(Boolean).join(', ');

@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom';
 import { api } from './api.js';
 import { Face, Icon, Logo } from './Art.jsx';
-import { useInstall, useReminders } from './device.js';
+import { useReminders } from './device.js';
+import Download from './Install.jsx';
 import { Account, Setup, Welcome } from './pages/Start.jsx';
 import Today from './pages/Today.jsx';
 import Dose from './pages/Dose.jsx';
@@ -13,22 +14,6 @@ import { Problem, useAction } from './parts.jsx';
 
 const SessionContext = createContext(null);
 export const useSession = () => useContext(SessionContext);
-
-function InstallCard() {
-  const { state, install } = useInstall();
-  if (state === 'installed' || state === 'unavailable') return null;
-  return (
-    <div className="side-card">
-      <strong>Keep it one click away</strong>
-      {state === 'ready' ? (
-        <>
-          <span>DoseMates opens in its own window, like any other app.</span>
-          <button className="btn small" onClick={install}><Icon name="install" size={20} />Install app</button>
-        </>
-      ) : <span>In Safari, tap Share, then Add to Home Screen.</span>}
-    </div>
-  );
-}
 
 function Me() {
   const { session: { user }, setSession } = useSession();
@@ -43,7 +28,7 @@ function Me() {
   );
 }
 
-const LINKS = [['/', 'Today', 'today'], ['/week', 'Week', 'week'], ['/medicines/new', 'Add', 'plus'], ['/medicines', 'Medicines', 'pill'], ['/family', 'Family', 'family']];
+const LINKS = [['/', 'Today', 'today'], ['/week', 'Week', 'week'], ['/medicines', 'Medicines', 'pill'], ['/family', 'Family', 'family']];
 
 function Shell() {
   const { session } = useSession();
@@ -54,7 +39,7 @@ function Shell() {
         <Logo />
         <nav aria-label="Main">
           {LINKS.map(([to, label, icon]) => (
-            <NavLink key={to} to={to} end className={label === 'Add' ? 'only-phone' : undefined}><Icon name={icon} />{label}</NavLink>
+            <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} />{label}</NavLink>
           ))}
         </nav>
         <div className="side-foot">
@@ -65,7 +50,7 @@ function Shell() {
               <button className="btn small" onClick={reminders.ask}><Icon name="bell" size={20} />Turn on</button>
             </div>
           )}
-          <InstallCard />
+          <Download />
           <Me />
         </div>
       </aside>
