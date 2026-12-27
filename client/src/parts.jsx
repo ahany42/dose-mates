@@ -4,6 +4,7 @@ import { Face, Icon, PEOPLE } from './Art.jsx';
 import { PETS, PET_GROUPS } from './Pets.jsx';
 import { useSession } from './App.jsx';
 import { api } from './api.js';
+import { isApple } from './device.js';
 import { clock, clockAt, dosePath, patientOf, takerOf } from './format.js';
 
 export function useFamily() {
@@ -46,6 +47,20 @@ export const Empty = ({ icon, title, text, children }) => (
 );
 
 export const Problem = ({ children }) => (children ? <p className="problem" role="alert">{children}</p> : null);
+
+// Shown until notifications are on. Once blocked, only the browser's own settings can allow them again.
+export function EnableNotifications({ className, permission, ask }) {
+  if (permission === 'granted' || (permission === 'unsupported' && !isApple())) return null;
+  let text = "You'll get one when a dose is due or missed, while Dose Mates is open.";
+  if (permission === 'denied') text = "They're blocked for Dose Mates. Open this site's or app's settings, set Notifications to Allow, then come back here.";
+  if (permission === 'unsupported') text = 'On an iPhone or iPad, add Dose Mates to your home screen with Download now. Then open it from there to turn them on.';
+  return (
+    <section className={className} aria-label="Notifications">
+      <div className="grow"><strong>{permission === 'denied' ? 'Notifications are off' : 'Enable notifications'}</strong><span>{text}</span></div>
+      {permission === 'default' && <button className="btn small" onClick={ask}><Icon name="bell" size={20} />Enable notifications</button>}
+    </section>
+  );
+}
 
 export const Capsules = ({ done, total }) => (
   total > 0 && total <= 14 && <div className="capsules" aria-hidden="true">{Array.from({ length: total }, (_, i) => <span key={i} className={i < done ? 'full' : ''} />)}</div>

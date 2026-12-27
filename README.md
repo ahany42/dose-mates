@@ -18,7 +18,7 @@ A shared medicine tracker for families looking after a relative and their pets. 
 - **Family code:** the Family page always shows the code relatives use to join. The person who started the family can remove members, which also changes the code.
 - **Pets:** a family can add up to 30 pets, each with its own medicines. Pets don't have accounts. There are 53 animal pictures, from dogs and cats to parrots, geckos, axolotls, tarantulas and llamas.
 - **Pictures:** everyone picks one of 14 faces. You can change yours from the **You** menu at the top left, which also has **Sign out**.
-- **Reminders:** a notification when a dose is due or missed. A missed one says who hasn't taken which medicine, and whose turn it was to give it. They only appear while Dose Mates is open.
+- **Reminders:** a notification when a dose is due or missed. A missed one says who hasn't taken which medicine, and whose turn it was to give it. They only appear while Dose Mates is open. The Today page offers **Enable notifications** until they're on.
 - **Installable:** it's a PWA. **Download now** installs it where the browser allows that, and shows drawn steps for the person's own phone or browser where it doesn't.
 
 ## Screenshots

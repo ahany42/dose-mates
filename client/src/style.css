@@ -86,6 +86,7 @@ input::placeholder { color: #7d6482; opacity: 1; }
 .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 .side-card { background: #fff; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .side-card span { font-size: 14px; color: var(--soft); }
+.side-card .grow > * { display: block; }
 .shell main { flex: 1; max-width: 960px; margin: 0 auto; padding: 34px clamp(18px, 3.5vw, 44px); display: flex; flex-direction: column; gap: 24px; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }

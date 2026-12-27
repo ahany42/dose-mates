@@ -7,6 +7,9 @@ let offer = null;
 window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); offer = event; });
 window.addEventListener('appinstalled', () => { offer = null; });
 
+// iPhones and iPads only allow notifications once the app is on the home screen.
+export const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 export function useInstall() {
@@ -48,6 +51,14 @@ export function useReminders(session) {
   const me = session.user.id;
   const { family } = session;
   const { missedAfter } = family;
+  // It can also change in the browser's settings, so look again when they come back.
+  useEffect(() => {
+    if (!canAsk) return undefined;
+    const update = () => setPermission(Notification.permission);
+    window.addEventListener('focus', update);
+    document.addEventListener('visibilitychange', update);
+    return () => { window.removeEventListener('focus', update); document.removeEventListener('visibilitychange', update); };
+  }, [canAsk]);
   useEffect(() => {
     if (permission !== 'granted') return undefined;
     const check = async () => {

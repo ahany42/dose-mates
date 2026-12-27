@@ -1,14 +1,15 @@
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { useApi } from '../api.js';
 import { Face, HeroArt, Icon } from '../Art.jsx';
 import { amountText, clock, dosePath, foodText, lateBy, longDate, weekday } from '../format.js';
-import { Capsules, DoseRow, Empty, Problem, mark, useAction, useFamily } from '../parts.jsx';
+import { Capsules, DoseRow, Empty, EnableNotifications, Problem, mark, useAction, useFamily } from '../parts.jsx';
 
 const MATES = 5; // Faces shown in the banner before the rest become a number.
 
 export default function Today() {
   const { family, user, person, turnOf, taker, several } = useFamily();
   const { data, error, reload } = useApi('/schedule?days=2');
+  const reminders = useOutletContext();
   const action = useAction();
   if (!data) return <Problem>{error}</Problem>;
 
@@ -38,6 +39,7 @@ export default function Today() {
         ))}</ul>}
       </header>
       <Problem>{action.error || error}</Problem>
+      <EnableNotifications className="gap" {...reminders} />
       <section className="hero">
         <div className="hero-text">
           {next ? (

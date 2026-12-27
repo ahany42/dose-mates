@@ -10,7 +10,7 @@ import Dose from './pages/Dose.jsx';
 import Week from './pages/Week.jsx';
 import Medicines from './pages/Medicines.jsx';
 import Family from './pages/Family.jsx';
-import { FacePicker, Modal, Problem, useAction } from './parts.jsx';
+import { EnableNotifications, FacePicker, Modal, Problem, useAction } from './parts.jsx';
 
 const SessionContext = createContext(null);
 export const useSession = () => useContext(SessionContext);
@@ -94,13 +94,7 @@ function Shell() {
           ))}
         </nav>
         <div className="side-foot">
-          {reminders.permission === 'default' && (
-            <div className="side-card">
-              <strong>Turn on reminders</strong>
-              <span>You'll get one when a dose is due, while Dose Mates is open.</span>
-              <button className="btn small" onClick={reminders.ask}><Icon name="bell" size={20} />Turn on</button>
-            </div>
-          )}
+          {pathname !== '/' && <EnableNotifications className="side-card" {...reminders} />}
           <Me />
         </div>
       </aside>
