@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import { amountText, clock, dosePath, lateBy, takerOf } from './format.js';
+import { amountText, dosePath, lateBy, missedText, takerOf } from './format.js';
 
 // The browser offers installing once, early, so keep the offer until someone asks for it.
 let offer = null;
@@ -34,9 +34,9 @@ const doseKey = (d) => `${d.medicine}|${d.date}|${d.time}`;
 
 export const snooze = (dose, mins) => write('dm-snoozed', { ...read('dm-snoozed'), [doseKey(dose)]: Date.now() + mins * 60000 });
 
-async function notify(dose, title, tag) {
+async function notify(dose, title, body, tag) {
   const registration = await navigator.serviceWorker?.getRegistration();
-  const options = { body: `${dose.name}${amountText(dose) ? `, ${amountText(dose)}` : ''}`, tag, icon: '/icon-192.png', data: { path: dosePath(dose) } };
+  const options = { body, tag, icon: '/icon-192.png', data: { path: dosePath(dose) } };
   if (registration) await registration.showNotification(title, options);
   else new Notification(title, options);
 }
@@ -53,6 +53,12 @@ export function useReminders(session) {
     const check = async () => {
       let schedule;
       try { schedule = await api('/schedule'); } catch { return; }
+      // Someone may have joined, or a pet been added, since this page was opened.
+      const listed = (all, id) => !id || all.some((x) => x.id === id);
+      let known = family;
+      if (!schedule.items.every((d) => listed(family.members, d.member) && listed(family.members, d.giver) && listed(family.pets, d.pet))) {
+        known = (await api('/auth/me').catch(() => null))?.family ?? family;
+      }
       const sent = read('dm-sent');
       const snoozed = read('dm-snoozed');
       for (const dose of schedule.items) {
@@ -67,9 +73,11 @@ export function useReminders(session) {
         if (!wake && (sent[key] === stage || (!missed && !mine))) continue;
         delete snoozed[key];
         sent[key] = stage;
-        const { name } = takerOf(family, dose);
-        const title = missed ? `${name}'s ${clock(dose.time)} dose hasn't been given` : `Time for ${name}'s medicine`;
-        await notify(dose, title, key).catch(() => {});
+        const { title, body } = missed ? missedText(known, me, dose) : {
+          title: `Time for ${takerOf(known, dose).name}'s medicine`,
+          body: [dose.name, amountText(dose)].filter(Boolean).join(', '),
+        };
+        await notify(dose, title, body, key).catch(() => {});
       }
       const recent = (all) => Object.fromEntries(Object.entries(all).slice(-60));
       write('dm-sent', recent(sent));

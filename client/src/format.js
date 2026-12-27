@@ -47,3 +47,18 @@ export function takerOf(family, { pet, member }) {
   const found = family.pets.find((p) => p.id === pet);
   return { name: found?.name ?? 'your pet', face: found?.species ?? 'dog' };
 }
+
+// What a missed dose's notification says: who hasn't taken it, and whose turn it was to give it.
+export function missedText(family, me, dose) {
+  const taker = dose.pet ? null : dose.member ?? patientOf(family)?.id;
+  const giver = family.members.find((m) => m.id === dose.giver);
+  let turn = '';
+  if (!dose.giver) turn = 'Nobody is down to give it.';
+  else if (dose.giver === taker) turn = ''; // They take it themselves.
+  else if (dose.giver === me) turn = "It's your turn to give it.";
+  else if (giver) turn = `It's ${giver.name}'s turn to give it.`;
+  return {
+    title: `${taker && taker === me ? "You haven't" : `${takerOf(family, dose).name} hasn't`} taken ${dose.name}`,
+    body: [amountText(dose) && `${amountText(dose)}.`, `Was due at ${clock(dose.time)}.`, turn].filter(Boolean).join(' '),
+  };
+}
