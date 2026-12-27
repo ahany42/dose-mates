@@ -4,7 +4,7 @@ import { Face, Icon, PEOPLE } from './Art.jsx';
 import { PETS, PET_GROUPS } from './Pets.jsx';
 import { useSession } from './App.jsx';
 import { api } from './api.js';
-import { clock, clockAt, dosePath, takerOf } from './format.js';
+import { clock, clockAt, dosePath, patientOf, takerOf } from './format.js';
 
 export function useFamily() {
   const { session } = useSession();
@@ -17,7 +17,10 @@ export function useFamily() {
   };
   const pets = family.pets.filter((p) => !p.archived);
   const taker = (item) => takerOf(family, item);
-  return { family, user, pets, person, nameOf, turnOf, taker };
+  const patient = patientOf(family);
+  // Whether medicines can be for more than one person or pet, so each needs a name next to it.
+  const several = pets.length > 0 || family.members.length > 1 || !patient;
+  return { family, user, pets, person, nameOf, turnOf, taker, patient, several };
 }
 
 // Runs one request at a time and keeps its error for the page to show.
@@ -49,14 +52,14 @@ export const Capsules = ({ done, total }) => (
 );
 
 export function DoseRow({ dose, day = '' }) {
-  const { family, person, nameOf, turnOf, taker } = useFamily();
+  const { family, person, nameOf, turnOf, taker, several } = useFamily();
   const done = dose.status !== 'due';
   const who = person(done ? dose.by : dose.giver);
   return (
     <li>
       <Link className="row" to={dosePath(dose)}>
         {who ? <Face who={who.face} /> : <span className="nobody" aria-hidden="true">?</span>}
-        <span className="grow"><strong>{dose.name}{dose.pet && ` for ${taker(dose).name}`}</strong>
+        <span className="grow"><strong>{dose.name}{(several || dose.pet) && ` for ${taker(dose).name}`}</strong>
           <small>{done ? `${dose.status === 'skipped' ? 'Skipped by ' : ''}${dose.status === 'skipped' && nameOf(dose.by) === 'You' ? 'you' : nameOf(dose.by)}${dose.at ? `, ${clockAt(dose.at, family.timezone)}` : ''}` : `${day}${clock(dose.time)}, ${turnOf(dose.giver)}`}</small>
         </span>
         {dose.status === 'given' && <span className="tick" role="img" aria-label="Given"><Icon name="check" size={18} /></span>}

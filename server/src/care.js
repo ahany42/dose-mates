@@ -37,8 +37,10 @@ async function readMedicine(body, familyId) {
   const most = { days: 730, weeks: 104, months: 24, doses: 1000 }[duration.type];
   if (most) duration.value = whole(body.duration.value, 'How long', 1, most);
 
+  // A medicine is for a pet or a person, never both.
+  const pet = await petId(body.pet, familyId);
   return {
-    pet: await petId(body.pet, familyId),
+    pet, member: pet ? null : await memberId(body.member, familyId),
     name: text(body.name, 'Medicine name'),
     strength: text(body.strength, 'Dose', { max: 40, optional: true }),
     amount: text(body.amount, 'How much', { max: 40, optional: true }),
@@ -73,7 +75,7 @@ const startTimeFor = (startDate, family) => {
 
 const columns = (m) => [
   m.name, m.strength, m.amount, m.food, JSON.stringify(m.times), JSON.stringify(m.frequency), JSON.stringify(m.duration),
-  m.startDate, m.startTime, m.pet,
+  m.startDate, m.startTime, m.pet, m.member,
 ];
 
 care.post('/medicines', async (req, res) => {
@@ -81,8 +83,8 @@ care.post('/medicines', async (req, res) => {
   data.startTime = startTimeFor(data.startDate, req.family);
   const med = await one(
     `insert into dosemates.medicines
-      (family_id, name, strength, amount, food, times, frequency, duration, start_date, start_time, pet_id)
-    values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning ${MEDICINE}`, [req.family.id, ...columns(data)],
+      (family_id, name, strength, amount, food, times, frequency, duration, start_date, start_time, pet_id, member_id)
+    values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) returning ${MEDICINE}`, [req.family.id, ...columns(data)],
   );
   res.status(201).json(showMedicine(med));
 });
@@ -93,7 +95,7 @@ care.put('/medicines/:id', async (req, res) => {
   data.startTime = data.startDate === med.startDate ? med.startTime : startTimeFor(data.startDate, req.family);
   const saved = await one(
     `update dosemates.medicines set name = $2, strength = $3, amount = $4, food = $5, times = $6,
-      frequency = $7, duration = $8, start_date = $9, start_time = $10, pet_id = $11
+      frequency = $7, duration = $8, start_date = $9, start_time = $10, pet_id = $11, member_id = $12
     where id = $1 returning ${MEDICINE}`, [med.id, ...columns(data)],
   );
   res.json(showMedicine(saved));
@@ -130,7 +132,7 @@ care.get('/schedule', async (req, res) => {
       const cover = coverAt.get(k);
       doseAt.delete(k);
       items.push({
-        medicine: med.id, pet: med.pet, name: med.name, strength: med.strength, amount: med.amount, food: med.food,
+        medicine: med.id, pet: med.pet, member: med.member, name: med.name, strength: med.strength, amount: med.amount, food: med.food,
         date: d.date, time: d.time, giver: cover ? cover.user : d.giver ?? null,
         number: d.number ?? null, total: med.duration.type === 'doses' ? med.duration.value : null,
         status: done?.status ?? 'due', by: done?.by ?? null, at: done?.at ?? null,

@@ -14,17 +14,27 @@ const USUAL_TIMES = {
 const LENGTHS = [['1 weeks', '1 week'], ['2 weeks', '2 weeks'], ['1 months', '1 month'], ['3 months', '3 months']];
 
 function MedicineForm({ med, onDone }) {
-  const { family, user, pets, nameOf } = useFamily();
+  const { family, user, pets, nameOf, patient, several } = useFamily();
   const [query] = useSearchParams();
   const { busy, error, run } = useAction();
   const [removing, setRemoving] = useState(false);
-  const [form, setForm] = useState(() => med ?? {
-    pet: pets.find((p) => p.id === query.get('pet'))?.id ?? null,
+  // The person or pet whose link was followed, or else yourself.
+  const firstTaker = () => {
+    const pet = pets.find((p) => p.id === query.get('pet'))?.id ?? null;
+    const member = family.members.find((m) => m.id === query.get('member'))?.id ?? user.id;
+    return { pet, member: pet ? null : member };
+  };
+  const [form, setForm] = useState(() => (med ? { ...med, member: med.member ?? (med.pet ? null : patient?.id ?? null) } : {
+    ...firstTaker(),
     name: '', strength: '', amount: '', food: 'either', startDate: localToday(family.timezone),
     times: [{ time: '08:00', giver: user.id }],
     frequency: { type: 'daily', every: 2, weekdays: [] }, duration: { type: 'ongoing', value: 7 },
-  });
+  }));
   const set = (patch) => setForm((old) => ({ ...old, ...patch }));
+  const pickTaker = (id) => {
+    const isPet = pets.some((p) => p.id === id);
+    set({ pet: isPet ? id : null, member: isPet ? null : id || null });
+  };
   const text = (key) => ({ id: `med-${key}`, value: form[key], onChange: (e) => set({ [key]: e.target.value }) });
   const setTime = (i, patch) => set({ times: form.times.map((t, n) => (n === i ? { ...t, ...patch } : t)) });
   const { frequency, duration } = form;
@@ -67,10 +77,12 @@ function MedicineForm({ med, onDone }) {
   const ready = form.times.every((t) => t.time) && duration.value && frequency.every && (frequency.type !== 'weekdays' || frequency.weekdays.length > 0);
   return (
     <form className="card med-form" onSubmit={submit}>
-      {pets.length > 0 && (
-        <div className="field"><label htmlFor="med-pet">Who is it for</label>
-          <select id="med-pet" value={form.pet ?? ''} onChange={(e) => set({ pet: e.target.value || null })}>
-            <option value="">{family.patientName}</option>{pets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      {several && (
+        <div className="field"><label htmlFor="med-taker">Who is it for</label>
+          <select id="med-taker" value={form.pet ?? form.member ?? ''} onChange={(e) => pickTaker(e.target.value)}>
+            {!patient && <option value="">{family.patientName}</option>}
+            {family.members.map((m) => <option key={m.id} value={m.id}>{nameOf(m.id)}</option>)}
+            {pets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select></div>
       )}
       <Field label="Medicine name" {...text('name')} maxLength={80} required />
@@ -119,7 +131,7 @@ function MedicineForm({ med, onDone }) {
 export default function Medicines() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { family, pets, nameOf, taker } = useFamily();
+  const { family, nameOf, taker, several } = useFamily();
   const { data, error, reload } = useApi('/medicines');
   if (!data) return <Problem>{error}</Problem>;
 
@@ -140,7 +152,7 @@ export default function Medicines() {
   }
   return (
     <>
-      <header className="top"><div className="grow"><h1>{pets.length ? 'Medicines' : `${family.patientName}'s medicines`}</h1>{data.length > 0 && <p>{data.length === 1 ? '1 medicine' : `${data.length} medicines`}</p>}</div><Face who={family.patientFace} size={76} /></header>
+      <header className="top"><div className="grow"><h1>{several ? 'Medicines' : `${family.patientName}'s medicines`}</h1>{data.length > 0 && <p>{data.length === 1 ? '1 medicine' : `${data.length} medicines`}</p>}</div><Face who={family.patientFace} size={76} /></header>
       <Problem>{error}</Problem>
       {data.length ? (
         <>
@@ -148,7 +160,7 @@ export default function Medicines() {
           <section className="med-list">
             {sorted.map((m) => (
               <Link key={m.id} to={`/medicines/${m.id}`} className="med">
-                <span className="taker">{pets.length > 0 && <Face who={taker(m).face} size={44} />}<span><strong>{m.name}</strong><small>{pets.length > 0 && `${taker(m).name}${amountText(m) && ', '}`}{amountText(m)}</small></span></span>
+                <span className="taker">{several && <Face who={taker(m).face} size={44} />}<span><strong>{m.name}</strong><small>{several && `${taker(m).name}${amountText(m) && ', '}`}{amountText(m)}</small></span></span>
                 <span>{frequencyText(m)}<small>{list(m.times.map((t) => clock(t.time)))}</small></span>
                 <span>{ended(m) ? 'Finished' : m.duration.type === 'ongoing' ? 'Ongoing' : `Until ${fullDate(m.lastDate)}`}
                   <small>{ended(m) ? fullDate(m.lastDate) : list([...new Set(m.times.map((t) => (t.giver ? nameOf(t.giver) : 'Nobody yet')))])}</small></span>
@@ -157,7 +169,7 @@ export default function Medicines() {
           </section>
         </>
       ) : (
-        <Empty icon="pill" title="No medicines yet" text={`Add what ${family.patientName} takes and when. The doses then show up in Today and Week.`}>
+        <Empty icon="pill" title="No medicines yet" text={`Add what ${several ? 'anyone in the family' : family.patientName} takes and when. The doses then show up in Today and Week.`}>
           <Link className="btn" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
         </Empty>
       )}

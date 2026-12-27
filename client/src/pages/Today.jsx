@@ -7,7 +7,7 @@ import { Capsules, DoseRow, Empty, Problem, mark, useAction, useFamily } from '.
 const MATES = 5; // Faces shown in the banner before the rest become a number.
 
 export default function Today() {
-  const { family, user, person, turnOf, taker } = useFamily();
+  const { family, user, person, turnOf, taker, several } = useFamily();
   const { data, error, reload } = useApi('/schedule?days=2');
   const action = useAction();
   if (!data) return <Problem>{error}</Problem>;
@@ -30,7 +30,7 @@ export default function Today() {
   return (
     <>
       <header className="top">
-        <div className="grow"><h1>{family.patientName}'s {weekday(now.date)}</h1>
+        <div className="grow"><h1>{several ? weekday(now.date) : `${family.patientName}'s ${weekday(now.date)}`}</h1>
           <p>{longDate(now.date)}. {today.length ? `${given} of ${today.length} doses given.` : 'No doses today.'}</p></div>
         <Capsules done={done.length} total={today.length} />
         {helpers.length > 0 && <ul className="helpers" aria-label="Also giving medicine today">{helpers.map((m) => (

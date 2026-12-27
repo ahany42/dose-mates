@@ -9,7 +9,7 @@ import { DoseRow, Empty, Field, Problem, SpeciesPicker, useAction, useFamily } f
 
 export default function Family() {
   const { setSession } = useSession();
-  const { family, user, pets } = useFamily();
+  const { family, user, pets, patient } = useFamily();
   const meds = useApi('/medicines');
   const today = useApi('/schedule');
   const { busy, error, run } = useAction();
@@ -23,7 +23,7 @@ export default function Family() {
     setCopied(true);
   });
   const remove = (m) => {
-    if (!window.confirm(`Remove ${m.name}? They won't see ${family.patientName}'s medicines any more, and the invite code will change.`)) return;
+    if (!window.confirm(`Remove ${m.name}? They won't see the family's medicines any more, their own medicines come off the schedule, and the invite code will change.`)) return;
     run(async () => {
       setSession(await api(`/family/members/${m.id}`, { method: 'DELETE' }));
       setCopied(false);
@@ -48,6 +48,8 @@ export default function Family() {
   };
   const petMeds = (id) => (meds.data ?? []).filter((m) => m.pet === id).map((m) => m.name);
 
+  const memberMeds = (id) => (meds.data ?? []).filter((m) => !m.pet && (m.member ?? patient?.id) === id).map((m) => m.name);
+
   const jobs = (id) => (meds.data ?? []).filter((m) => m.times.some((t) => t.giver === id));
   const hours = (id) => [...new Set(jobs(id).flatMap((m) => m.times.filter((t) => t.giver === id).map((t) => t.time)))].sort();
   const done = (today.data?.items ?? []).filter((d) => d.status !== 'due' && d.at).sort((a, b) => b.at.localeCompare(a.at));
@@ -61,8 +63,10 @@ export default function Family() {
       <ul className="people">{family.members.map((m) => (
         <li key={m.id} style={{ background: PEOPLE[m.face]?.bg }}><Face who={m.face} size={88} />
           <div className="grow"><h2>{m.name}{m.id === user.id && ' (you)'}</h2><span>{m.relation}</span>
-          <strong>{hours(m.id).length ? list(hours(m.id).map(clock)) : 'No regular doses'}</strong><span>{list(jobs(m.id).map((j) => j.name))}</span></div>
-          {family.owner === user.id && m.id !== user.id && <button className="link" disabled={busy} onClick={() => remove(m)} aria-label={`Remove ${m.name}`}>Remove</button>}</li>
+          <strong>{memberMeds(m.id).length ? `Takes ${list(memberMeds(m.id))}` : 'No medicines'}</strong>
+          <span>{hours(m.id).length ? `Gives ${list([...new Set(jobs(m.id).map((j) => j.name))])} at ${list(hours(m.id).map(clock))}` : 'No doses to give'}</span></div>
+          <div className="pet-links"><Link className="link" to={`/medicines/new?member=${m.id}`} aria-label={`Add a medicine for ${m.name}`}>Add medicine</Link>
+          {family.owner === user.id && m.id !== user.id && <button className="link" disabled={busy} onClick={() => remove(m)} aria-label={`Remove ${m.name}`}>Remove</button>}</div></li>
       ))}</ul>
       <section className="pets"><h2>Pets</h2>
         {pets.length > 0 && <ul className="people">{pets.map((p) => (

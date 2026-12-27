@@ -169,18 +169,19 @@ family.delete('/members/:id', requireFamily, async (req, res) => {
   if (req.family.owner !== req.user.id) fail(403, 'Only the person who started the family can remove someone.');
   if (req.params.id === req.user.id) fail(400, "You can't remove yourself.");
   const today = nowIn(req.family.timezone).date;
-  // They know the invite code, so it changes too. Their turns become nobody's; what they gave stays on record.
+  // They know the invite code, so it changes too. Their turns become nobody's and their own
+  // medicines come off the schedule; doses already given stay on record.
   const gone = isId(req.params.id) && await one(
     `with gone as (
       update dosemates.users set family_id = null where id = $2 and family_id = $1 returning id
     ), code as (
       update dosemates.families set invite_code = $3 where id = $1 and exists (select 1 from gone)
     ), turns as (
-      update dosemates.medicines set times = (
+      update dosemates.medicines set archived = archived or member_id is not distinct from $2, times = (
         select jsonb_agg(case when t ->> 'giver' = $2::text then t || '{"giver": null}' else t end order by n)
         from jsonb_array_elements(times) with ordinality as e(t, n)
       ) where family_id = $1 and exists (select 1 from gone)
-        and times @> jsonb_build_array(jsonb_build_object('giver', $2::text))
+        and (member_id = $2 or times @> jsonb_build_array(jsonb_build_object('giver', $2::text)))
     ), covers as (
       delete from dosemates.covers where family_id = $1 and user_id = $2 and date >= $4 and exists (select 1 from gone)
     ) select id from gone`, [req.family.id, req.params.id.toLowerCase(), newCode(), today],

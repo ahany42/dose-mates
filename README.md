@@ -13,7 +13,8 @@ A shared medicine tracker for families looking after a relative and their pets. 
 - **Week:** shows who gives each medicine every day. If nobody is down for a dose, anyone can cover it.
 - **Flexible schedules:** up to 12 times a day, every day, every few days or on certain weekdays.
 - **Set lengths:** no end date, a number of days, weeks or months, or a total number of doses.
-- **Starting a family:** you only fill in your own details. The medicines you add are for you or one of your pets.
+- **Starting a family:** you only fill in your own details. Anyone who joins can add medicines too.
+- **Medicines for everyone:** any member can add a medicine for any member or pet, and choose who gives each dose.
 - **Family code:** the Family page always shows the code relatives use to join. The person who started the family can remove members, which also changes the code.
 - **Pets:** a family can add up to 30 pets, each with its own medicines. Pets don't have accounts. There are 53 animal pictures, from dogs and cats to parrots, geckos, axolotls, tarantulas and llamas.
 - **Pictures:** everyone picks one of 14 faces. You can change yours from the **You** menu at the top left, which also has **Sign out**.
@@ -59,7 +60,7 @@ The people and medicines shown are made up.
 
 ## Run it locally
 
-You need a recent version of Node.js (tested on 26) and a PostgreSQL database. The API expects its tables in a schema called `dosemates`. The table setup isn't in this repo yet, so a new database has to be prepared separately.
+You need a recent version of Node.js (tested on 26) and a PostgreSQL database. The API expects its tables in a schema called `dosemates`. The table setup isn't in this repo yet, so a new database has to be prepared separately. Changes to those tables are in `server/migrations`; run them before deploying.
 
 1. Create `server/.env`:
 
