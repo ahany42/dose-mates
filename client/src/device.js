@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import { amountText, clock, dosePath, lateBy } from './format.js';
+import { amountText, clock, dosePath, lateBy, takerOf } from './format.js';
 
 // The browser offers installing once, early, so keep the offer until someone asks for it.
 let offer = null;
@@ -51,7 +51,8 @@ export function useReminders(session) {
   const canAsk = 'Notification' in window;
   const [permission, setPermission] = useState(canAsk ? Notification.permission : 'unsupported');
   const me = session.user.id;
-  const { patientName, missedAfter } = session.family;
+  const { family } = session;
+  const { missedAfter } = family;
   useEffect(() => {
     if (permission !== 'granted') return undefined;
     const check = async () => {
@@ -71,7 +72,8 @@ export function useReminders(session) {
         if (!wake && (sent[key] === stage || (!missed && !mine))) continue;
         delete snoozed[key];
         sent[key] = stage;
-        const title = missed ? `${patientName}'s ${clock(dose.time)} dose hasn't been given` : `Time for ${patientName}'s medicine`;
+        const { name } = takerOf(family, dose);
+        const title = missed ? `${name}'s ${clock(dose.time)} dose hasn't been given` : `Time for ${name}'s medicine`;
         await notify(dose, title, key).catch(() => {});
       }
       const recent = (all) => Object.fromEntries(Object.entries(all).slice(-60));
@@ -81,6 +83,6 @@ export function useReminders(session) {
     check();
     const timer = setInterval(check, 30000);
     return () => clearInterval(timer);
-  }, [permission, me, patientName, missedAfter]);
+  }, [permission, me, family, missedAfter]);
   return { permission, ask: async () => setPermission(await Notification.requestPermission()) };
 }

@@ -5,7 +5,7 @@ import { amountText, clock, dosePath, foodText, lateBy, longDate, weekday } from
 import { Capsules, DoseRow, Empty, Problem, mark, useAction, useFamily } from '../parts.jsx';
 
 export default function Today() {
-  const { family, user, person, turnOf } = useFamily();
+  const { family, user, person, turnOf, taker } = useFamily();
   const { data, error, reload } = useApi('/schedule?days=2');
   const action = useAction();
   if (!data) return <Problem>{error}</Problem>;
@@ -42,7 +42,7 @@ export default function Today() {
           {next ? (
             <>
               <strong>{when}</strong>
-              <h2>{late < -60 ? `Next is ${family.patientName}'s ${next.name}` : `Time for ${family.patientName}'s ${next.name}`}</h2>
+              <h2>{late < -60 ? `Next is ${taker(next).name}'s ${next.name}` : `Time for ${taker(next).name}'s ${next.name}`}</h2>
               <p>{[amountText(next) && `${amountText(next)}.`, foodText[next.food]].filter(Boolean).join(' ')}</p>
               <div className="actions">
                 {late < -60
@@ -52,13 +52,13 @@ export default function Today() {
             </>
           ) : (
             <>
-              <h2>{today.length ? `${family.patientName} is done for today` : 'Nothing is due today'}</h2>
+              <h2>{today.length ? 'Done for today' : 'Nothing is due today'}</h2>
               <p>{today.length ? 'Every dose has been marked.' : 'Medicines you add show up here on the days they are due.'}</p>
               {!data.items.length && <div className="actions"><Link className="btn" to="/medicines/new"><Icon name="plus" />Add a medicine</Link></div>}
             </>
           )}
         </div>
-        <HeroArt who={family.patientFace} />
+        <HeroArt who={next ? taker(next).face : family.patientFace} />
       </section>
       {data.items.length > 0 && (
         <>

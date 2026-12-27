@@ -6,7 +6,8 @@ import { api } from '../api.js';
 import { Chips, FacePicker, Field, Problem, useAction } from '../parts.jsx';
 
 const Crowd = () => (
-  <div className="crowd" aria-hidden="true"><Face who="omar" size={112} /><Face who="lina" size={112} /><Face who="rose" size={170} /><Face who="sara" size={112} /></div>
+  <div className="crowd" aria-hidden="true"><Face who="omar" size={112} /><Face who="lina" size={112} /><Face who="rose" size={170} /><Face who="sara" size={112} />
+    <Face who="dog" size={84} /><Face who="cat" size={76} /><Face who="parrot" size={68} /><Face who="rabbit" size={64} /></div>
 );
 
 export const Welcome = () => (

@@ -9,7 +9,7 @@ import { Empty, Problem, cover, mark, undo, useAction, useFamily } from '../part
 export default function Dose() {
   const { medicine, date, time: digits } = useParams();
   const time = `${digits.slice(0, 2)}:${digits.slice(2)}`;
-  const { family, user, person, nameOf } = useFamily();
+  const { family, user, person, nameOf, taker } = useFamily();
   const { permission } = useOutletContext();
   const { data, error, reload } = useApi(`/schedule?from=${date}`);
   const action = useAction();
@@ -21,6 +21,7 @@ export default function Dose() {
   if (!dose) return <div className="dose">{back}<Empty icon="pill" title="This dose is no longer on the schedule" text="The medicine was changed or removed." /></div>;
 
   const act = (work) => action.run(async () => { try { await work(); } finally { await reload(); } });
+  const { name, face } = taker(dose);
   const { now } = data;
   const isToday = date === now.date;
   const future = date > now.date;
@@ -32,8 +33,8 @@ export default function Dose() {
 
   return (
     <div className="dose">{back}
-      <HeroArt who={family.patientFace} />
-      <h1>{late < -60 || done || !isToday ? `${family.patientName}'s ${dose.name}` : `Time for ${family.patientName}'s ${dose.name}`}</h1>
+      <HeroArt who={face} />
+      <h1>{late < -60 || done || !isToday ? `${name}'s ${dose.name}` : `Time for ${name}'s ${dose.name}`}</h1>
       <p className="lead">{[amountText(dose) && `${amountText(dose)}.`, foodText[dose.food]].filter(Boolean).join(' ')}{dose.total ? ` Dose ${dose.number} of ${dose.total}.` : ''}</p>
       <Problem>{action.error || error}</Problem>
       {done ? (

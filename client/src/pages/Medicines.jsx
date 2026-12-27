@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, useApi } from '../api.js';
 import { Face, Icon } from '../Art.jsx';
 import { WEEKDAYS, amountText, clock, durationText, frequencyText, fullDate, list } from '../format.js';
@@ -14,10 +14,12 @@ const USUAL_TIMES = {
 const LENGTHS = [['1 weeks', '1 week'], ['2 weeks', '2 weeks'], ['1 months', '1 month'], ['3 months', '3 months']];
 
 function MedicineForm({ med, onDone }) {
-  const { family, user, nameOf } = useFamily();
+  const { family, user, pets, nameOf } = useFamily();
+  const [query] = useSearchParams();
   const { busy, error, run } = useAction();
   const [removing, setRemoving] = useState(false);
   const [form, setForm] = useState(() => med ?? {
+    pet: pets.find((p) => p.id === query.get('pet'))?.id ?? null,
     name: '', strength: '', amount: '', food: 'either', startDate: localToday(family.timezone),
     times: [{ time: '08:00', giver: user.id }],
     frequency: { type: 'daily', every: 2, weekdays: [] }, duration: { type: 'ongoing', value: 7 },
@@ -65,8 +67,14 @@ function MedicineForm({ med, onDone }) {
   const ready = form.times.every((t) => t.time) && duration.value && frequency.every && (frequency.type !== 'weekdays' || frequency.weekdays.length > 0);
   return (
     <form className="card med-form" onSubmit={submit}>
+      {pets.length > 0 && (
+        <div className="field"><label htmlFor="med-pet">Who is it for</label>
+          <select id="med-pet" value={form.pet ?? ''} onChange={(e) => set({ pet: e.target.value || null })}>
+            <option value="">{family.patientName}</option>{pets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select></div>
+      )}
       <Field label="Medicine name" {...text('name')} maxLength={80} required />
-      <div className="pair"><Field label="Strength" {...text('strength')} placeholder="500 mg" maxLength={40} /><Field label="How much" {...text('amount')} placeholder="1 tablet" maxLength={40} /></div>
+      <div className="pair"><Field label="Dose" {...text('strength')} placeholder="500 mg" maxLength={40} /><Field label="How much" {...text('amount')} placeholder="1 tablet" maxLength={40} /></div>
 
       <div className="group"><span className="label">How often</span>
         <Chips label="How often" value={frequency.type} onChange={(type) => set({ frequency: { ...frequency, every: Math.max(2, frequency.every || 2), type } })} options={[['daily', 'Every day'], ['interval', 'Every few days'], ['weekdays', 'Certain days']]} />
@@ -111,7 +119,7 @@ function MedicineForm({ med, onDone }) {
 export default function Medicines() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { family, nameOf } = useFamily();
+  const { family, pets, nameOf, taker } = useFamily();
   const { data, error, reload } = useApi('/medicines');
   if (!data) return <Problem>{error}</Problem>;
 
@@ -132,7 +140,7 @@ export default function Medicines() {
   }
   return (
     <>
-      <header className="top"><div className="grow"><h1>{family.patientName}'s medicines</h1>{data.length > 0 && <p>{data.length === 1 ? '1 medicine' : `${data.length} medicines`}</p>}</div><Face who={family.patientFace} size={76} /></header>
+      <header className="top"><div className="grow"><h1>{pets.length ? 'Medicines' : `${family.patientName}'s medicines`}</h1>{data.length > 0 && <p>{data.length === 1 ? '1 medicine' : `${data.length} medicines`}</p>}</div><Face who={family.patientFace} size={76} /></header>
       <Problem>{error}</Problem>
       {data.length ? (
         <>
@@ -140,7 +148,7 @@ export default function Medicines() {
           <section className="med-list">
             {sorted.map((m) => (
               <Link key={m.id} to={`/medicines/${m.id}`} className="med">
-                <span><strong>{m.name}</strong><small>{amountText(m)}</small></span>
+                <span className="taker">{pets.length > 0 && <Face who={taker(m).face} size={44} />}<span><strong>{m.name}</strong><small>{pets.length > 0 && `${taker(m).name}${amountText(m) && ', '}`}{amountText(m)}</small></span></span>
                 <span>{frequencyText(m)}<small>{list(m.times.map((t) => clock(t.time)))}</small></span>
                 <span>{ended(m) ? 'Finished' : m.duration.type === 'ongoing' ? 'Ongoing' : `Until ${fullDate(m.lastDate)}`}
                   <small>{ended(m) ? fullDate(m.lastDate) : list([...new Set(m.times.map((t) => (t.giver ? nameOf(t.giver) : 'Nobody yet')))])}</small></span>

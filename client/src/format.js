@@ -35,3 +35,9 @@ const minutes = ({ date, time }) => Date.parse(`${date}T${time}:00Z`) / 60000;
 export const lateBy = (dose, now) => minutes(now) - minutes(dose);
 export const dosePath = (d) => `/dose/${d.medicine}/${d.date}/${d.time.replace(':', '')}`;
 export const sameDose = (a, b) => a.medicine === b.medicine && a.date === b.date && a.time === b.time;
+// Who takes a medicine: one of the pets, or the relative the family looks after.
+export function takerOf(family, { pet }) {
+  if (!pet) return { name: family.patientName, face: family.patientFace };
+  const found = family.pets.find((p) => p.id === pet);
+  return { name: found?.name ?? 'your pet', face: found?.species ?? 'dog' };
+}

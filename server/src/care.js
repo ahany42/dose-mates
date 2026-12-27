@@ -12,6 +12,12 @@ async function memberId(value, familyId) {
   return member ? member.id : fail(400, "That person isn't in your family.");
 }
 
+async function petId(value, familyId) {
+  if (value === null || value === undefined || value === '') return null;
+  const pet = isId(value) && await one('select id from dosemates.pets where id = $1 and family_id = $2 and not archived', [value, familyId]);
+  return pet ? pet.id : fail(400, "That pet isn't in your family.");
+}
+
 async function readMedicine(body, familyId) {
   if (!Array.isArray(body.times) || !body.times.length || body.times.length > 12) fail(400, 'Add between 1 and 12 times a day.');
   const times = [];
@@ -32,8 +38,9 @@ async function readMedicine(body, familyId) {
   if (most) duration.value = whole(body.duration.value, 'How long', 1, most);
 
   return {
+    pet: await petId(body.pet, familyId),
     name: text(body.name, 'Medicine name'),
-    strength: text(body.strength, 'Strength', { max: 40, optional: true }),
+    strength: text(body.strength, 'Dose', { max: 40, optional: true }),
     amount: text(body.amount, 'How much', { max: 40, optional: true }),
     food: oneOf(body.food, ['with', 'without', 'either'], 'Food'),
     startDate: isoDate(body.startDate, 'Start date'),
@@ -66,7 +73,7 @@ const startTimeFor = (startDate, family) => {
 
 const columns = (m) => [
   m.name, m.strength, m.amount, m.food, JSON.stringify(m.times), JSON.stringify(m.frequency), JSON.stringify(m.duration),
-  m.startDate, m.startTime,
+  m.startDate, m.startTime, m.pet,
 ];
 
 care.post('/medicines', async (req, res) => {
@@ -74,8 +81,8 @@ care.post('/medicines', async (req, res) => {
   data.startTime = startTimeFor(data.startDate, req.family);
   const med = await one(
     `insert into dosemates.medicines
-      (family_id, name, strength, amount, food, times, frequency, duration, start_date, start_time)
-    values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning ${MEDICINE}`, [req.family.id, ...columns(data)],
+      (family_id, name, strength, amount, food, times, frequency, duration, start_date, start_time, pet_id)
+    values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning ${MEDICINE}`, [req.family.id, ...columns(data)],
   );
   res.status(201).json(showMedicine(med));
 });
@@ -86,7 +93,7 @@ care.put('/medicines/:id', async (req, res) => {
   data.startTime = data.startDate === med.startDate ? med.startTime : startTimeFor(data.startDate, req.family);
   const saved = await one(
     `update dosemates.medicines set name = $2, strength = $3, amount = $4, food = $5, times = $6,
-      frequency = $7, duration = $8, start_date = $9, start_time = $10
+      frequency = $7, duration = $8, start_date = $9, start_time = $10, pet_id = $11
     where id = $1 returning ${MEDICINE}`, [med.id, ...columns(data)],
   );
   res.json(showMedicine(saved));
@@ -123,7 +130,7 @@ care.get('/schedule', async (req, res) => {
       const cover = coverAt.get(k);
       doseAt.delete(k);
       items.push({
-        medicine: med.id, name: med.name, strength: med.strength, amount: med.amount, food: med.food,
+        medicine: med.id, pet: med.pet, name: med.name, strength: med.strength, amount: med.amount, food: med.food,
         date: d.date, time: d.time, giver: cover ? cover.user : d.giver ?? null,
         number: d.number ?? null, total: med.duration.type === 'doses' ? med.duration.value : null,
         status: done?.status ?? 'due', by: done?.by ?? null, at: done?.at ?? null,

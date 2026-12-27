@@ -6,7 +6,7 @@ import { addDays, clock, dosePath, lateBy, longDate, shortDay, weekday } from '.
 import { Empty, Problem, cover, useAction, useFamily } from '../parts.jsx';
 
 export default function Week() {
-  const { family, user, person, nameOf } = useFamily();
+  const { family, user, person, nameOf, taker } = useFamily();
   const [from, setFrom] = useState(null);
   const { data, error, reload } = useApi(`/schedule?days=7${from ? `&from=${from}` : ''}`);
   const action = useAction();
@@ -17,7 +17,7 @@ export default function Week() {
   const rows = new Map();
   for (const d of data.items) {
     const key = `${d.time}|${d.name}|${d.medicine}`;
-    if (!rows.has(key)) rows.set(key, { name: d.name, time: d.time, cells: {} });
+    if (!rows.has(key)) rows.set(key, { name: d.name, pet: d.pet, time: d.time, cells: {} });
     rows.get(key).cells[d.date] = d;
   }
   const gap = data.items.find((d) => d.status === 'due' && !d.giver && lateBy(d, now) < family.missedAfter);
@@ -51,17 +51,17 @@ export default function Week() {
         <div className="table-box"><table className="week">
           <thead><tr><th scope="col">Medicine</th>{days.map((d) => <th scope="col" key={d} className={d === now.date ? 'now' : ''}>{d === now.date ? 'Today' : shortDay(d)}</th>)}</tr></thead>
           <tbody>{[...rows].map(([key, row]) => (
-            <tr key={key}><th scope="row">{row.name}<small>{clock(row.time)}</small></th>{days.map((d) => <td key={d} className={d === now.date ? 'now' : ''}>{cell(row.cells[d])}</td>)}</tr>
+            <tr key={key}><th scope="row">{row.name}<small>{row.pet && `${taker(row).name}, `}{clock(row.time)}</small></th>{days.map((d) => <td key={d} className={d === now.date ? 'now' : ''}>{cell(row.cells[d])}</td>)}</tr>
           ))}</tbody>
         </table></div>
       ) : (
-        <Empty icon="week" title="No doses this week" text={`Nothing is planned for ${family.patientName} from ${longDate(days[0])} to ${longDate(days[6])}.`}>
+        <Empty icon="week" title="No doses this week" text={`Nothing is planned from ${longDate(days[0])} to ${longDate(days[6])}.`}>
           <Link className="btn" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
         </Empty>
       )}
       {gap && (
-        <section className="gap"><Face who={family.patientFace} size={56} />
-          <div className="grow"><strong>Nobody is down for {weekday(gap.date)} at {clock(gap.time)}</strong><span>{family.patientName} needs {gap.name} on {longDate(gap.date)}.</span></div>
+        <section className="gap"><Face who={taker(gap).face} size={56} />
+          <div className="grow"><strong>Nobody is down for {weekday(gap.date)} at {clock(gap.time)}</strong><span>{taker(gap).name} needs {gap.name} on {longDate(gap.date)}.</span></div>
           <button className="btn" disabled={action.busy} onClick={() => take(gap)}>I'll do it</button>
           <Link className="btn ghost" to={dosePath(gap)}>Pick someone</Link>
         </section>

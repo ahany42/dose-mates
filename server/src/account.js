@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { DUPLICATE, FAMILY, USER, one, rows } from './db.js';
+import { DUPLICATE, FAMILY, PET, USER, one, rows } from './db.js';
 import {
   clearTries, fail, isId, limitTries, oneOf, requireFamily, requireUser, signIn, signOut, text, triesKey, whole,
 } from './http.js';
@@ -10,6 +10,15 @@ import { nowIn } from './schedule.js';
 const FACES = [
   'sara', 'omar', 'lina', 'adam', 'rose', 'sam', 'mona', 'zahra', 'maya', 'nora', 'jo', 'karim', 'leo', 'ziad',
 ];
+const SPECIES = [
+  'dog', 'labrador', 'dalmatian', 'husky', 'poodle', 'pug', 'cat', 'greycat', 'blackcat', 'whitecat', 'siamese',
+  'rabbit', 'brownrabbit', 'hamster', 'guineapig', 'mouse', 'rat', 'chinchilla', 'ferret', 'hedgehog', 'squirrel',
+  'parrot', 'budgie', 'bluebudgie', 'cockatiel', 'cockatoo', 'canary', 'pigeon', 'chicken', 'duck', 'goose',
+  'tortoise', 'turtle', 'lizard', 'beardeddragon', 'chameleon', 'snake', 'cornsnake', 'frog', 'axolotl', 'goldfish',
+  'betta', 'clownfish', 'snail', 'crab', 'spider', 'horse', 'donkey', 'cow', 'goat', 'sheep', 'pig', 'camel',
+  'llama',
+];
+const MAX_PETS = 30;
 const MAX_TRIES = 8;
 const MAX_JOINS = 10;
 
@@ -17,9 +26,11 @@ async function session(user) {
   const family = user.family && await one(`select ${FAMILY} from dosemates.families where id = $1`, [user.family]);
   const members = family
     ? await rows('select id, name, relation, face from dosemates.users where family_id = $1 order by created_at', [family.id]) : [];
+  // Removed pets are kept, marked archived, so past doses still show their name.
+  const pets = family ? await rows(`select ${PET} from dosemates.pets where family_id = $1 order by created_at`, [family.id]) : [];
   return {
     user: { id: user.id, name: user.name, email: user.email, relation: user.relation, face: user.face },
-    family: family && { ...family, members },
+    family: family && { ...family, members, pets },
   };
 }
 
@@ -117,6 +128,30 @@ family.post('/join', async (req, res) => {
 family.patch('/', requireFamily, async (req, res) => {
   const missedAfter = req.body.missedAfter === undefined ? null : whole(req.body.missedAfter, 'Minutes', 5, 240);
   await one('update dosemates.families set missed_after = coalesce($2, missed_after) where id = $1', [req.family.id, missedAfter]);
+  res.json(await session(req.user));
+});
+
+family.post('/pets', requireFamily, async (req, res) => {
+  const name = text(req.body.name, "The pet's name", { max: 40 });
+  const species = oneOf(req.body.species, SPECIES, 'Animal');
+  const added = await one(
+    `insert into dosemates.pets (family_id, name, species) select $1, $2, $3
+    where (select count(*) from dosemates.pets where family_id = $1 and not archived) < $4 returning id`,
+    [req.family.id, name, species, MAX_PETS],
+  );
+  if (!added) fail(409, `A family can have up to ${MAX_PETS} pets.`);
+  res.status(201).json(await session(req.user));
+});
+
+family.delete('/pets/:id', requireFamily, async (req, res) => {
+  const gone = isId(req.params.id) && await one(
+    `with gone as (
+      update dosemates.pets set archived = true where id = $2 and family_id = $1 and not archived returning id
+    ), meds as (
+      update dosemates.medicines set archived = true where family_id = $1 and pet_id in (select id from gone)
+    ) select id from gone`, [req.family.id, req.params.id],
+  );
+  if (!gone) fail(404, 'That pet is no longer in your family.');
   res.json(await session(req.user));
 });
 

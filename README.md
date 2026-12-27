@@ -1,6 +1,6 @@
 # DoseMates
 
-A shared medicine tracker for families looking after a relative. Everyone can see what's due, who gave it and whose turn is next, so no dose is missed or given twice.
+A shared medicine tracker for families looking after a relative and their pets. Everyone can see what's due, who gave it and whose turn is next, so no dose is missed or given twice.
 
 **Live app:** https://dose-mates.vercel.app
 
@@ -14,6 +14,7 @@ A shared medicine tracker for families looking after a relative. Everyone can se
 - **Flexible schedules:** up to 12 times a day, every day, every few days or on certain weekdays.
 - **Set lengths:** no end date, a number of days, weeks or months, or a total number of doses.
 - **Family code:** the Family page always shows the code relatives use to join. The person who started the family can remove members, which also changes the code.
+- **Pets:** a family can add up to 30 pets, each with its own medicines. Pets don't have accounts. There are 54 animal pictures, from dogs and cats to parrots, geckos, axolotls, tarantulas and llamas.
 - **Pictures:** everyone picks one of 14 faces, for themselves and for the relative they look after.
 - **Reminders:** a notification when a dose is due or missed. They only appear while DoseMates is open.
 - **Installable:** it's a PWA, so it can be installed on a phone or laptop like any other app.
@@ -38,9 +39,9 @@ The people and medicines shown are made up.
 |---|---|
 | ![Family on a laptop](docs/screenshots/laptop-family.png) | ![Welcome on a laptop](docs/screenshots/laptop-welcome.png) |
 
-| Before the first medicine is added |
-|---|
-| ![Empty medicine list on a laptop](docs/screenshots/laptop-empty.png) |
+| Adding a pet | Before the first medicine is added |
+|---|---|
+| ![Choosing an animal for a new pet](docs/screenshots/laptop-pets.png) | ![Empty medicine list on a laptop](docs/screenshots/laptop-empty.png) |
 
 <details>
 <summary>Original design mockups</summary>
@@ -70,7 +71,7 @@ Sections are stacked in one column at every width, and the medicine form has its
 
 - After 8 tries on an email, sign-in is blocked for 15 minutes. Devices that have signed in to that account before get their own 8 tries, so a stranger can't lock the owner out of them.
 - Signing out ends the session on the server too, so a copied cookie stops working.
-- Each family can only see its own medicines and doses.
+- Each family can only see its own members, pets, medicines and doses.
 - Sign-up still tells you when an email already has an account.
 
 ## Built with

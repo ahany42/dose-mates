@@ -1,3 +1,5 @@
+import { PETS, PetFigure } from './Pets.jsx';
+
 const INK = '#3A1D3F';
 export const PEOPLE = {
   rose: { label: 'Older woman with glasses', bg: '#FF9E8A', skin: '#F0C09A', hair: '#F4F0F2', top: '#B3245F', glasses: true, bun: true },
@@ -17,6 +19,7 @@ export const PEOPLE = {
 };
 
 function Figure({ who }) {
+  if (PETS[who]) return <PetFigure who={who} />;
   const p = PEOPLE[who] ?? PEOPLE.sara;
   return (
     <>
@@ -41,7 +44,7 @@ function Figure({ who }) {
 
 export const Face = ({ who, size = 40 }) => (
   <svg className="face" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-    <rect width="100" height="100" fill={(PEOPLE[who] ?? PEOPLE.sara).bg} />
+    <rect width="100" height="100" fill={(PETS[who] ?? PEOPLE[who] ?? PEOPLE.sara).bg} />
     <Figure who={who} />
   </svg>
 );
@@ -70,7 +73,7 @@ const PATHS = {
   week: 'M7 5h10a3 3 0 013 3v9a3 3 0 01-3 3H7a3 3 0 01-3-3V8a3 3 0 013-3zM4 10h16M8 3v4M16 3v4',
   pill: 'M6.5 8h11a4 4 0 010 8h-11a4 4 0 010-8zM12 8v8',
   family: 'M9 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6.5M18 14.5c2 .8 3 2.7 3 5.5',
-  out: 'M14 5H7a2 2 0 00-2 2v10a2 2 0 002 2h7M11 12h10M17.5 8.5L21 12l-3.5 3.5', bell: 'M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 21h4', install: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14',
+  out: 'M14 5H7a2 2 0 00-2 2v10a2 2 0 002 2h7M11 12h10M17.5 8.5L21 12l-3.5 3.5', paw: 'M12 12c-3 0-5.5 3-5.5 5.5 0 3 3.500 1.8 5.5 1.8s5.5 1.200 5.5-1.8C17.5 15 15 12 12 12zM5 9v1.5M9.5 5v2M14.5 5v2M19 9v1.5', bell: 'M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 21h4', install: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14',
 };
 export const Icon = ({ name, size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>

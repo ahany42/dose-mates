@@ -26,5 +26,6 @@ export const DUPLICATE = '23505';
 export const USER = `id, name, email, password, family_id as family, relation, face`;
 export const FAMILY = `id, patient_name as "patientName", patient_face as "patientFace", timezone,
   missed_after as "missedAfter", invite_code as "inviteCode", owner_id as owner`;
-export const MEDICINE = `id, name, strength, amount, food, times, frequency, duration,
+export const PET = 'id, name, species, archived';
+export const MEDICINE = `id, pet_id as pet, name, strength, amount, food, times, frequency, duration,
   start_date as "startDate", start_time as "startTime", archived`;

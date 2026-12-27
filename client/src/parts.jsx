@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Face, Icon, PEOPLE } from './Art.jsx';
+import { PETS, PET_GROUPS } from './Pets.jsx';
 import { useSession } from './App.jsx';
 import { api } from './api.js';
-import { clock, clockAt, dosePath } from './format.js';
+import { clock, clockAt, dosePath, takerOf } from './format.js';
 
 export function useFamily() {
   const { session } = useSession();
@@ -14,7 +15,9 @@ export function useFamily() {
     if (!id) return 'nobody yet';
     return id === user.id ? 'your turn' : `${nameOf(id)}'s turn`;
   };
-  return { family, user, person, nameOf, turnOf };
+  const pets = family.pets.filter((p) => !p.archived);
+  const taker = (item) => takerOf(family, item);
+  return { family, user, pets, person, nameOf, turnOf, taker };
 }
 
 // Runs one request at a time and keeps its error for the page to show.
@@ -46,14 +49,14 @@ export const Capsules = ({ done, total }) => (
 );
 
 export function DoseRow({ dose, day = '' }) {
-  const { family, person, nameOf, turnOf } = useFamily();
+  const { family, person, nameOf, turnOf, taker } = useFamily();
   const done = dose.status !== 'due';
   const who = person(done ? dose.by : dose.giver);
   return (
     <li>
       <Link className="row" to={dosePath(dose)}>
         {who ? <Face who={who.face} /> : <span className="nobody" aria-hidden="true">?</span>}
-        <span className="grow"><strong>{dose.name}</strong>
+        <span className="grow"><strong>{dose.name}{dose.pet && ` for ${taker(dose).name}`}</strong>
           <small>{done ? `${dose.status === 'skipped' ? 'Skipped by ' : ''}${dose.status === 'skipped' && nameOf(dose.by) === 'You' ? 'you' : nameOf(dose.by)}${dose.at ? `, ${clockAt(dose.at, family.timezone)}` : ''}` : `${day}${clock(dose.time)}, ${turnOf(dose.giver)}`}</small>
         </span>
         {dose.status === 'given' && <span className="tick" role="img" aria-label="Given"><Icon name="check" size={18} /></span>}
@@ -81,6 +84,14 @@ export const FacePicker = ({ label, value, onChange }) => (
     ))}
   </fieldset>
 );
+
+export const SpeciesPicker = ({ value, onChange }) => Object.entries(PET_GROUPS).map(([group, ids]) => (
+  <fieldset className="faces" key={group}><legend>{group}</legend>
+    {ids.map((id) => (
+      <button type="button" key={id} aria-pressed={value === id} aria-label={PETS[id].label} title={PETS[id].label} onClick={() => onChange(id)}><Face who={id} size={56} /></button>
+    ))}
+  </fieldset>
+));
 
 export const Field = ({ label, id, ...input }) => (
   <div className="field"><label htmlFor={id}>{label}</label><input id={id} {...input} /></div>
