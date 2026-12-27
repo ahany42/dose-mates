@@ -159,3 +159,14 @@ input::placeholder { color: #7d6482; opacity: 1; }
   .med { grid-template-columns: 1fr 1fr; }
   .med span:first-child { grid-column: 1 / -1; }
 }
+@media (max-width: 800px) {
+  .week { min-width: 780px; }
+  .week tr > :first-child { position: sticky; left: 0; z-index: 1; width: 134px; padding: 0 8px 0 16px; background: #fff; }
+}
+@media (max-width: 480px) {
+  .week-chips .chips { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .week-chips button { font-size: 15px; }
+  .time-row { flex-wrap: wrap; }
+  .time-row input, .time-row select { flex-basis: 128px; }
+  .time-row:has(.round) select { order: 1; flex-basis: 100%; }
+}
