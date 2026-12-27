@@ -18,6 +18,14 @@ export default function Family() {
     try { await navigator.clipboard.writeText(family.inviteCode); } catch { throw new Error("Couldn't copy. Select the code instead."); }
     setCopied(true);
   });
+  const remove = (m) => {
+    if (!window.confirm(`Remove ${m.name}? They won't see ${family.patientName}'s medicines any more, and the invite code will change.`)) return;
+    run(async () => {
+      setSession(await api(`/family/members/${m.id}`, { method: 'DELETE' }));
+      setCopied(false);
+      await Promise.all([meds.reload(), today.reload()]);
+    });
+  };
   const signOut = () => run(async () => { await api('/auth/logout', { method: 'POST' }); setSession(null); });
 
   const jobs = (id) => (meds.data ?? []).filter((m) => m.times.some((t) => t.giver === id));
@@ -37,7 +45,8 @@ export default function Family() {
       <ul className="people">{family.members.map((m) => (
         <li key={m.id} style={{ background: PEOPLE[m.face]?.bg }}><Face who={m.face} size={128} />
           <h2>{m.name}{m.id === user.id && ' (you)'}</h2><span>{m.relation}</span>
-          <strong>{hours(m.id).length ? list(hours(m.id).map(clock)) : 'No regular doses'}</strong><span>{list(jobs(m.id).map((j) => j.name))}</span></li>
+          <strong>{hours(m.id).length ? list(hours(m.id).map(clock)) : 'No regular doses'}</strong><span>{list(jobs(m.id).map((j) => j.name))}</span>
+          {family.owner === user.id && m.id !== user.id && <button className="link" disabled={busy} onClick={() => remove(m)} aria-label={`Remove ${m.name}`}>Remove</button>}</li>
       ))}</ul>
       <div className="columns">
         <section><h2>Today in the family</h2>{done.length ? <ul className="rows">{done.map((d) => <DoseRow key={`${d.medicine}${d.time}`} dose={d} />)}</ul> : <p>Nothing marked yet today.</p>}</section>

@@ -29,6 +29,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Keep small font files out of the stylesheet, which blocks the first paint.
+  build: { assetsInlineLimit: 0 },
   server: { proxy: { '/api': 'http://localhost:5000' } },
   preview: { proxy: { '/api': 'http://localhost:5000' } },
 });

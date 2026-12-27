@@ -2,6 +2,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { auth, family } from './account.js';
 import { care } from './care.js';
+import { HttpError } from './http.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -30,7 +31,9 @@ app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
 app.use((error, req, res, next) => {
   const status = error.status ?? 500;
   if (status >= 500) console.error(error);
-  res.status(status).json({ error: status >= 500 ? 'Something went wrong. Try again.' : error.message });
+  // Only our own messages are written for people to read; a library's can give away how the server works.
+  const message = error instanceof HttpError ? error.message : "That request isn't valid.";
+  res.status(status).json({ error: status >= 500 ? 'Something went wrong. Try again.' : message });
 });
 
 export default app;

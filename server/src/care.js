@@ -1,12 +1,10 @@
 import { Router } from 'express';
 import { DUPLICATE, MEDICINE, one, rows } from './db.js';
-import { fail, text, whole, oneOf, isoDate, clock, requireUser, requireFamily } from './http.js';
+import { fail, text, whole, oneOf, isId, isoDate, clock, requireUser, requireFamily } from './http.js';
 import { addDays, daysBetween, dosesOf, lastDayOf, nowIn } from './schedule.js';
 
 export const care = Router();
 care.use(requireUser, requireFamily);
-
-const isId = (value) => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 
 async function memberId(value, familyId) {
   if (value === null || value === undefined || value === '') return null;
@@ -62,6 +60,7 @@ care.get('/medicines', async (req, res) => {
 // Doses earlier today than the moment a medicine is added were never due.
 const startTimeFor = (startDate, family) => {
   const now = nowIn(family.timezone);
+  if (Math.abs(daysBetween(now.date, startDate)) > 730) fail(400, 'Pick a start date within two years of today.');
   return startDate === now.date ? now.time : '00:00';
 };
 
@@ -72,8 +71,6 @@ const columns = (m) => [
 
 care.post('/medicines', async (req, res) => {
   const data = await readMedicine(req.body, req.family.id);
-  const today = nowIn(req.family.timezone).date;
-  if (Math.abs(daysBetween(today, data.startDate)) > 730) fail(400, 'Pick a start date within two years of today.');
   data.startTime = startTimeFor(data.startDate, req.family);
   const med = await one(
     `insert into dosemates.medicines

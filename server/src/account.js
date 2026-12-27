@@ -2,10 +2,14 @@ import { randomInt } from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { DUPLICATE, FAMILY, USER, one, rows } from './db.js';
-import { fail, text, whole, oneOf, signIn, signOut, requireUser, requireFamily } from './http.js';
+import {
+  clearTries, fail, isId, limitTries, oneOf, requireFamily, requireUser, signIn, signOut, text, triesKey, whole,
+} from './http.js';
+import { nowIn } from './schedule.js';
 
 const FACES = ['sara', 'omar', 'lina', 'adam', 'rose', 'sam'];
 const MAX_TRIES = 8;
+const MAX_JOINS = 10;
 
 async function session(user) {
   const family = user.family && await one(`select ${FAMILY} from dosemates.families where id = $1`, [user.family]);
@@ -52,25 +56,16 @@ auth.post('/login', async (req, res) => {
   const email = readEmail(req.body.email);
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   const user = await one(`select ${USER} from dosemates.users where email = $1`, [email]);
-  if (user?.lockedUntil > new Date()) fail(429, 'Too many tries. Wait 15 minutes, then try again.');
+  const tries = triesKey(req, email, user);
+  await limitTries(tries, MAX_TRIES);
   const ok = await bcrypt.compare(password, user?.password ?? DUMMY);
-  if (!user || !ok) {
-    if (user) {
-      await one(
-        `update dosemates.users set
-          locked_until = case when failed_logins + 1 >= $2 then now() + interval '15 minutes' else locked_until end,
-          failed_logins = case when failed_logins + 1 >= $2 then 0 else failed_logins + 1 end
-        where id = $1`, [user.id, MAX_TRIES],
-      );
-    }
-    fail(401, "That email and password don't match.");
-  }
-  await one('update dosemates.users set failed_logins = 0, locked_until = null where id = $1', [user.id]);
+  if (!user || !ok) fail(401, "That email and password don't match.");
+  await clearTries(tries);
   signIn(res, user);
   res.json(await session(user));
 });
 
-auth.post('/logout', (req, res) => { signOut(res); res.json({}); });
+auth.post('/logout', async (req, res) => { await signOut(req, res); res.json({}); });
 auth.get('/me', requireUser, async (req, res) => res.json(await session(req.user)));
 
 export const family = Router();
@@ -101,8 +96,8 @@ family.post('/', async (req, res) => {
   const timezone = text(req.body.timezone, 'Time zone', { max: 60 });
   try { new Intl.DateTimeFormat('en', { timeZone: timezone }); } catch { fail(400, "Time zone isn't valid."); }
   const created = await one(
-    `insert into dosemates.families (patient_name, patient_face, timezone, invite_code)
-    values ($1, $2, $3, $4) returning id`, [patientName, patientFace, timezone, newCode()],
+    `insert into dosemates.families (patient_name, patient_face, timezone, invite_code, owner_id)
+    values ($1, $2, $3, $4, $5) returning id`, [patientName, patientFace, timezone, newCode(), req.user.id],
   );
   res.status(201).json(await session(await joinFamily(req.user, me, created.id)));
 });
@@ -111,6 +106,7 @@ family.post('/join', async (req, res) => {
   if (req.user.family) fail(409, "You're already in a family.");
   const me = profile(req.body);
   const inviteCode = text(req.body.code, 'Invite code', { max: 20 }).toUpperCase().replace(/[\s-]/g, '');
+  await limitTries(`join:${req.user.id}`, MAX_JOINS);
   const found = await one('select id from dosemates.families where invite_code = $1', [inviteCode]);
   if (!found) fail(404, "We can't find a family with that code.");
   res.json(await session(await joinFamily(req.user, me, found.id)));
@@ -123,5 +119,29 @@ family.patch('/', requireFamily, async (req, res) => {
     `update dosemates.families set missed_after = coalesce($2, missed_after), invite_code = coalesce($3, invite_code)
     where id = $1`, [req.family.id, missedAfter, inviteCode],
   );
+  res.json(await session(req.user));
+});
+
+family.delete('/members/:id', requireFamily, async (req, res) => {
+  if (req.family.owner !== req.user.id) fail(403, 'Only the person who started the family can remove someone.');
+  if (req.params.id === req.user.id) fail(400, "You can't remove yourself.");
+  const today = nowIn(req.family.timezone).date;
+  // They know the invite code, so it changes too. Their turns become nobody's; what they gave stays on record.
+  const gone = isId(req.params.id) && await one(
+    `with gone as (
+      update dosemates.users set family_id = null where id = $2 and family_id = $1 returning id
+    ), code as (
+      update dosemates.families set invite_code = $3 where id = $1 and exists (select 1 from gone)
+    ), turns as (
+      update dosemates.medicines set times = (
+        select jsonb_agg(case when t ->> 'giver' = $2::text then t || '{"giver": null}' else t end order by n)
+        from jsonb_array_elements(times) with ordinality as e(t, n)
+      ) where family_id = $1 and exists (select 1 from gone)
+        and times @> jsonb_build_array(jsonb_build_object('giver', $2::text))
+    ), covers as (
+      delete from dosemates.covers where family_id = $1 and user_id = $2 and date >= $4 and exists (select 1 from gone)
+    ) select id from gone`, [req.family.id, req.params.id.toLowerCase(), newCode(), today],
+  );
+  if (!gone) fail(404, "That person isn't in your family.");
   res.json(await session(req.user));
 });
