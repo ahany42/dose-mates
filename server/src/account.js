@@ -7,7 +7,9 @@ import {
 } from './http.js';
 import { nowIn } from './schedule.js';
 
-const FACES = ['sara', 'omar', 'lina', 'adam', 'rose', 'sam'];
+const FACES = [
+  'sara', 'omar', 'lina', 'adam', 'rose', 'sam', 'mona', 'zahra', 'maya', 'nora', 'jo', 'karim', 'leo', 'ziad',
+];
 const MAX_TRIES = 8;
 const MAX_JOINS = 10;
 
@@ -114,11 +116,7 @@ family.post('/join', async (req, res) => {
 
 family.patch('/', requireFamily, async (req, res) => {
   const missedAfter = req.body.missedAfter === undefined ? null : whole(req.body.missedAfter, 'Minutes', 5, 240);
-  const inviteCode = req.body.newCode === true ? newCode() : null;
-  await one(
-    `update dosemates.families set missed_after = coalesce($2, missed_after), invite_code = coalesce($3, invite_code)
-    where id = $1`, [req.family.id, missedAfter, inviteCode],
-  );
+  await one('update dosemates.families set missed_after = coalesce($2, missed_after) where id = $1', [req.family.id, missedAfter]);
   res.json(await session(req.user));
 });
 

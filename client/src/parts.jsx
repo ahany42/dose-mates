@@ -35,6 +35,10 @@ export const mark = (dose, status) => api('/doses', { method: 'POST', body: { ..
 export const undo = (dose) => api('/doses/undo', { method: 'POST', body: slot(dose) });
 export const cover = (dose, user) => api('/covers', { method: 'PUT', body: { ...slot(dose), user } });
 
+export const Empty = ({ icon, title, text, children }) => (
+  <div className="empty"><span className="empty-icon"><Icon name={icon} size={34} /></span><strong>{title}</strong><p>{text}</p>{children}</div>
+);
+
 export const Problem = ({ children }) => (children ? <p className="problem" role="alert">{children}</p> : null);
 
 export const Capsules = ({ done, total }) => (

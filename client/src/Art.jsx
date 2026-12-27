@@ -6,22 +6,35 @@ export const PEOPLE = {
   omar: { label: 'Man with a beard', bg: '#BFDDE8', skin: '#C98A5B', hair: '#2B1A22', top: '#E8743B', beard: true },
   lina: { label: 'Woman with a bun', bg: '#F7C1D3', skin: '#E3A97C', hair: '#7A3B22', top: INK, bun: true },
   sam: { label: 'Person with short hair', bg: '#D9CCEE', skin: '#A86B43', hair: '#1F1418', top: '#FFC845' },
+  mona: { label: 'Woman in a headscarf', bg: '#CDE7DD', skin: '#E0AC80', hair: '#7A4B9A', top: '#7A4B9A', scarf: true },
+  zahra: { label: 'Older woman in a headscarf and glasses', bg: '#FFE3B0', skin: '#C98A5B', hair: '#2F6F8F', top: '#2F6F8F', scarf: true, glasses: true },
+  maya: { label: 'Woman with curly hair', bg: '#FFC9A3', skin: '#8A5534', hair: '#2B1A22', top: '#B3245F', curls: true },
+  nora: { label: 'Woman with long red hair', bg: '#C5DCF2', skin: '#F3CDB0', hair: '#C4552D', top: '#3F7D58', long: true },
+  jo: { label: 'Older person with curly grey hair', bg: '#E6D2F0', skin: '#7A4A2E', hair: '#CFC8CE', top: '#E8743B', curls: true, glasses: true },
+  karim: { label: 'Bald man with a beard', bg: '#F6D66B', skin: '#B87A4E', hair: '#2B1A22', top: '#3F7D58', bald: true, beard: true },
+  leo: { label: 'Man with a moustache', bg: '#D5E8A8', skin: '#E3B48C', hair: '#6B4226', top: '#B3245F', moustache: true },
+  ziad: { label: 'Boy in a cap', bg: '#FFB8A8', skin: '#D99B6C', hair: '#2B1A22', top: '#FFFFFF', cap: '#2F6F8F' },
 };
 
 function Figure({ who }) {
   const p = PEOPLE[who] ?? PEOPLE.sara;
   return (
     <>
+      {p.scarf && <path d="M20 50C18 10 82 10 80 50C80 66 84 78 88 90H12C16 78 20 66 20 50Z" fill={p.hair} />}
+      {p.curls && [[27, 40], [30, 26], [42, 17], [58, 17], [70, 26], [73, 40], [25, 54], [75, 54]].map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r="12" fill={p.hair} />)}
       {p.bun && <circle cx="50" cy="16" r="11" fill={p.hair} />}
       {p.long && <path d="M24 46C24 16 76 16 76 46L79 78H21Z" fill={p.hair} />}
       <path d="M14 104C14 80 32 74 50 74S86 80 86 104Z" fill={p.top} />
       <path d="M42 62H58V76C58 82 42 82 42 76Z" fill={p.skin} />
       <ellipse cx="50" cy="48" rx="21" ry="24" fill={p.skin} />
       {p.beard && <path d="M29 50C30 78 70 78 71 50C66 60 60 58 50 58S34 60 29 50Z" fill={p.hair} />}
-      <path d="M27 46C25 18 75 18 73 46C66 40 62 33 57 31C48 38 36 38 27 46Z" fill={p.hair} />
+      {p.scarf && <path fillRule="evenodd" d="M24 50C22 14 78 14 76 50C76 68 70 82 50 86C30 82 24 68 24 50ZM50 31C37 31 32 40 32 50C32 63 40 71 50 71S68 63 68 50C68 40 63 31 50 31Z" fill={p.hair} />}
+      {!p.scarf && !p.bald && <path d="M27 46C25 18 75 18 73 46C66 40 62 33 57 31C48 38 36 38 27 46Z" fill={p.hair} />}
+      {p.cap && <path d="M27 38C27 14 73 14 73 38H88C89 42 86 43 82 43H27Z" fill={p.cap} />}
+      {p.moustache && <path d="M38 60C41 54 47 54 50 57C53 54 59 54 62 60C57 62 53 61 50 59C47 61 43 62 38 60Z" fill={p.hair} />}
       <circle cx="42" cy="48" r="2.6" fill="#2B1A22" /><circle cx="58" cy="48" r="2.6" fill="#2B1A22" />
       {p.glasses && <g fill="none" stroke={INK} strokeWidth="2"><circle cx="41.5" cy="48" r="7.5" /><circle cx="58.5" cy="48" r="7.5" /></g>}
-      <path d="M43 60Q50 67 57 60" fill="none" stroke={p.beard && !p.glasses ? '#fff' : '#8C3B3B'} strokeWidth="2.6" strokeLinecap="round" />
+      <path d={p.moustache ? 'M45 64Q50 68 55 64' : 'M43 60Q50 67 57 60'} fill="none" stroke={p.beard && !p.glasses ? '#fff' : '#8C3B3B'} strokeWidth="2.6" strokeLinecap="round" />
     </>
   );
 }
@@ -57,7 +70,7 @@ const PATHS = {
   week: 'M7 5h10a3 3 0 013 3v9a3 3 0 01-3 3H7a3 3 0 01-3-3V8a3 3 0 013-3zM4 10h16M8 3v4M16 3v4',
   pill: 'M6.5 8h11a4 4 0 010 8h-11a4 4 0 010-8zM12 8v8',
   family: 'M9 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6.5M18 14.5c2 .8 3 2.7 3 5.5',
-  bell: 'M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 21h4', install: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14',
+  out: 'M14 5H7a2 2 0 00-2 2v10a2 2 0 002 2h7M11 12h10M17.5 8.5L21 12l-3.5 3.5', bell: 'M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 21h4', install: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14',
 };
 export const Icon = ({ name, size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>

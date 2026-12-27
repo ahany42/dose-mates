@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom';
 import { api } from './api.js';
-import { Icon, Logo } from './Art.jsx';
+import { Face, Icon, Logo } from './Art.jsx';
 import { useInstall, useReminders } from './device.js';
 import { Account, Setup, Welcome } from './pages/Start.jsx';
 import Today from './pages/Today.jsx';
@@ -9,6 +9,7 @@ import Dose from './pages/Dose.jsx';
 import Week from './pages/Week.jsx';
 import Medicines from './pages/Medicines.jsx';
 import Family from './pages/Family.jsx';
+import { Problem, useAction } from './parts.jsx';
 
 const SessionContext = createContext(null);
 export const useSession = () => useContext(SessionContext);
@@ -25,6 +26,19 @@ function InstallCard() {
           <button className="btn small" onClick={install}><Icon name="install" size={20} />Install app</button>
         </>
       ) : <span>In Safari, tap Share, then Add to Home Screen.</span>}
+    </div>
+  );
+}
+
+function Me() {
+  const { session: { user }, setSession } = useSession();
+  const { busy, error, run } = useAction();
+  const signOut = () => run(async () => { await api('/auth/logout', { method: 'POST' }); setSession(null); });
+  return (
+    <div className="side-card">
+      <div className="me"><Face who={user.face} size={44} /><strong className="grow">{user.name}</strong></div>
+      <Problem>{error}</Problem>
+      <button className="btn ghost small" disabled={busy} onClick={signOut}><Icon name="out" size={20} />Sign out</button>
     </div>
   );
 }
@@ -52,6 +66,7 @@ function Shell() {
             </div>
           )}
           <InstallCard />
+          <Me />
         </div>
       </aside>
       <main><Outlet context={reminders} /></main>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useApi } from '../api.js';
 import { Face, Icon, PEOPLE } from '../Art.jsx';
 import { addDays, clock, dosePath, lateBy, longDate, shortDay, weekday } from '../format.js';
-import { Problem, cover, useAction, useFamily } from '../parts.jsx';
+import { Empty, Problem, cover, useAction, useFamily } from '../parts.jsx';
 
 export default function Week() {
   const { family, user, person, nameOf } = useFamily();
@@ -54,7 +54,11 @@ export default function Week() {
             <tr key={key}><th scope="row">{row.name}<small>{clock(row.time)}</small></th>{days.map((d) => <td key={d} className={d === now.date ? 'now' : ''}>{cell(row.cells[d])}</td>)}</tr>
           ))}</tbody>
         </table></div>
-      ) : <p>No doses this week.</p>}
+      ) : (
+        <Empty icon="week" title="No doses this week" text={`Nothing is planned for ${family.patientName} from ${longDate(days[0])} to ${longDate(days[6])}.`}>
+          <Link className="btn" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
+        </Empty>
+      )}
       {gap && (
         <section className="gap"><Face who={family.patientFace} size={56} />
           <div className="grow"><strong>Nobody is down for {weekday(gap.date)} at {clock(gap.time)}</strong><span>{family.patientName} needs {gap.name} on {longDate(gap.date)}.</span></div>

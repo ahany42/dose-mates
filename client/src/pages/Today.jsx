@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import { useApi } from '../api.js';
 import { Face, HeroArt, Icon } from '../Art.jsx';
 import { amountText, clock, dosePath, foodText, lateBy, longDate, weekday } from '../format.js';
-import { Capsules, DoseRow, Problem, mark, useAction, useFamily } from '../parts.jsx';
+import { Capsules, DoseRow, Empty, Problem, mark, useAction, useFamily } from '../parts.jsx';
 
 export default function Today() {
-  const { family, turnOf } = useFamily();
+  const { family, user, person, turnOf } = useFamily();
   const { data, error, reload } = useApi('/schedule?days=2');
   const action = useAction();
   if (!data) return <Problem>{error}</Problem>;
@@ -17,6 +17,9 @@ export default function Today() {
   const [next, ...later] = due;
   const given = done.filter((d) => d.status === 'given').length;
   const tomorrow = data.items.filter((d) => d.date !== now.date).slice(0, Math.max(0, 4 - later.length));
+  // Whoever gives or gave a dose today, or just you when nobody is down for one.
+  const helpers = [...new Set(today.map((d) => (d.status === 'due' ? d.giver : d.by)))].map(person).filter(Boolean);
+  const faces = helpers.length ? helpers : [person(user.id)];
   const late = next ? lateBy(next, now) : 0;
   const give = () => action.run(async () => { try { await mark(next, 'given'); } finally { await reload(); } });
 
@@ -29,7 +32,9 @@ export default function Today() {
         <div className="grow"><h1>{family.patientName}'s {weekday(now.date)}</h1>
           <p>{longDate(now.date)}. {today.length ? `${given} of ${today.length} doses given.` : 'No doses today.'}</p></div>
         <Capsules done={done.length} total={today.length} />
-        <span className="only-phone"><Face who={family.patientFace} size={84} /></span>
+        <ul className="helpers" aria-label={helpers.length ? 'Giving medicine today' : 'You'}>{faces.map((m) => (
+          <li key={m.id}><Face who={m.face} size={56} /><small>{m.id === user.id ? 'You' : m.name}</small></li>
+        ))}</ul>
       </header>
       <Problem>{action.error || error}</Problem>
       <section className="hero">
@@ -55,15 +60,19 @@ export default function Today() {
         </div>
         <HeroArt who={family.patientFace} />
       </section>
-      <div className="columns">
-        {done.length > 0 && <section><h2>Done today</h2><ul className="rows">{[...done].reverse().map((d) => <DoseRow key={dosePath(d)} dose={d} />)}</ul></section>}
-        {later.length + tomorrow.length > 0 && (
-          <section><h2>Coming up</h2><ul className="rows">
-            {later.map((d) => <DoseRow key={dosePath(d)} dose={d} />)}
-            {tomorrow.map((d) => <DoseRow key={dosePath(d)} dose={d} day="Tomorrow, " />)}
-          </ul></section>
-        )}
-      </div>
+      {data.items.length > 0 && (
+        <>
+          <section><h2>Done today</h2>{done.length
+            ? <ul className="rows">{[...done].reverse().map((d) => <DoseRow key={dosePath(d)} dose={d} />)}</ul>
+            : <Empty icon="check" title="Nothing marked yet" text="Doses move here once someone gives or skips them." />}</section>
+          <section><h2>Coming up</h2>{later.length + tomorrow.length ? (
+            <ul className="rows">
+              {later.map((d) => <DoseRow key={dosePath(d)} dose={d} />)}
+              {tomorrow.map((d) => <DoseRow key={dosePath(d)} dose={d} day="Tomorrow, " />)}
+            </ul>
+          ) : <Empty icon="today" title="Nothing else coming up" text="No more doses are planned for today or tomorrow." />}</section>
+        </>
+      )}
     </>
   );
 }

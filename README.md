@@ -8,12 +8,13 @@ A shared medicine tracker for families looking after a relative. Everyone can se
 
 ## What it does
 
-- **Today:** shows the dose that's due now, what's been given and by whom, and what's coming up.
+- **Today:** shows the dose that's due now, what's been given and by whom, and what's coming up. The faces at the top are the people giving medicine that day.
 - **No double doses:** each dose can only be marked once. If two people tap at the same moment, the second one is told who got there first.
 - **Week:** shows who gives each medicine every day. If nobody is down for a dose, anyone can cover it.
 - **Flexible schedules:** up to 12 times a day, every day, every few days or on certain weekdays.
 - **Set lengths:** no end date, a number of days, weeks or months, or a total number of doses.
-- **Family invites:** relatives join with a code.
+- **Family code:** the Family page always shows the code relatives use to join. The person who started the family can remove members, which also changes the code.
+- **Pictures:** everyone picks one of 14 faces, for themselves and for the relative they look after.
 - **Reminders:** a notification when a dose is due or missed. They only appear while DoseMates is open.
 - **Installable:** it's a PWA, so it can be installed on a phone or laptop like any other app.
 
@@ -37,6 +38,10 @@ The people and medicines shown are made up.
 |---|---|
 | ![Family on a laptop](docs/screenshots/laptop-family.png) | ![Welcome on a laptop](docs/screenshots/laptop-welcome.png) |
 
+| Before the first medicine is added |
+|---|
+| ![Empty medicine list on a laptop](docs/screenshots/laptop-empty.png) |
+
 <details>
 <summary>Original design mockups</summary>
 
@@ -57,10 +62,16 @@ These were drawn before the app was built, so some details differ from the finis
 | Width | Layout |
 |---|---|
 | Up to 800px | Navigation bar at the bottom. The week table scrolls sideways and keeps the medicine names in view. |
-| 801 to 1060px | Navigation on the side, with the medicine form below the list |
-| Above 1060px | Navigation on the side, with the medicine form beside the list |
+| Above 800px | Navigation on the side |
 
-Every screen was checked in Microsoft Edge at 16 sizes from 320px to 1920px wide, including a phone held sideways and very long names.
+Sections are stacked in one column at every width, and the medicine form has its own page. The screens were checked in Chromium at seven widths from 320px to 1920px.
+
+## Sign-in and privacy
+
+- After 8 tries on an email, sign-in is blocked for 15 minutes. Devices that have signed in to that account before get their own 8 tries, so a stranger can't lock the owner out of them.
+- Signing out ends the session on the server too, so a copied cookie stops working.
+- Each family can only see its own medicines and doses.
+- Sign-up still tells you when an email already has an account.
 
 ## Built with
 

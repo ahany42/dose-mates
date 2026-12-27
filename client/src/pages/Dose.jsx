@@ -4,7 +4,7 @@ import { useApi } from '../api.js';
 import { Face, HeroArt, Icon } from '../Art.jsx';
 import { snooze } from '../device.js';
 import { amountText, clock, clockAt, foodText, lateBy, longDate, sameDose } from '../format.js';
-import { Problem, cover, mark, undo, useAction, useFamily } from '../parts.jsx';
+import { Empty, Problem, cover, mark, undo, useAction, useFamily } from '../parts.jsx';
 
 export default function Dose() {
   const { medicine, date, time: digits } = useParams();
@@ -18,7 +18,7 @@ export default function Dose() {
   if (!data) return <div className="dose">{back}<Problem>{error}</Problem></div>;
 
   const dose = data.items.find((d) => sameDose(d, { medicine, date, time }));
-  if (!dose) return <div className="dose">{back}<h1>This dose is no longer on the schedule</h1><p>The medicine was changed or removed.</p></div>;
+  if (!dose) return <div className="dose">{back}<Empty icon="pill" title="This dose is no longer on the schedule" text="The medicine was changed or removed." /></div>;
 
   const act = (work) => action.run(async () => { try { await work(); } finally { await reload(); } });
   const { now } = data;

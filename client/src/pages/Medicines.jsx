@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, useApi } from '../api.js';
 import { Face, Icon } from '../Art.jsx';
 import { WEEKDAYS, amountText, clock, durationText, frequencyText, fullDate, list } from '../format.js';
-import { Chips, Field, Problem, useAction, useFamily } from '../parts.jsx';
+import { Chips, Empty, Field, Problem, useAction, useFamily } from '../parts.jsx';
 
 const localToday = (timezone) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
@@ -65,7 +65,6 @@ function MedicineForm({ med, onDone }) {
   const ready = form.times.every((t) => t.time) && duration.value && frequency.every && (frequency.type !== 'weekdays' || frequency.weekdays.length > 0);
   return (
     <form className="card med-form" onSubmit={submit}>
-      <h2>{med ? `Change ${med.name}` : 'Add a medicine'}</h2>
       <Field label="Medicine name" {...text('name')} maxLength={80} required />
       <div className="pair"><Field label="Strength" {...text('strength')} placeholder="500 mg" maxLength={40} /><Field label="How much" {...text('amount')} placeholder="1 tablet" maxLength={40} /></div>
 
@@ -104,7 +103,7 @@ function MedicineForm({ med, onDone }) {
       {med && (removing
         ? <div className="actions"><button type="button" className="btn danger" disabled={busy} onClick={remove}>Remove {med.name}</button><button type="button" className="btn ghost" onClick={() => setRemoving(false)}>Keep it</button></div>
         : <button type="button" className="link" onClick={() => setRemoving(true)}>Remove this medicine</button>)}
-      {med && <Link className="link" to="/medicines">Cancel</Link>}
+      <Link className="link" to="/medicines">Cancel</Link>
     </form>
   );
 }
@@ -114,34 +113,46 @@ export default function Medicines() {
   const navigate = useNavigate();
   const { family, nameOf } = useFamily();
   const { data, error, reload } = useApi('/medicines');
-  const [saved, setSaved] = useState(0);
   if (!data) return <Problem>{error}</Problem>;
 
   const med = id && id !== 'new' ? data.find((m) => m.id === id) : null;
   const today = localToday(family.timezone);
   const ended = (m) => m.lastDate && m.lastDate < today;
-  const done = () => { reload(); setSaved((n) => n + 1); navigate('/medicines'); };
+  const done = () => { reload(); navigate('/medicines'); };
   const sorted = [...data].sort((a, b) => !!ended(a) - !!ended(b));
 
+  if (med || id === 'new') {
+    return (
+      <>
+        <header className="top"><Link className="round" to="/medicines" aria-label="Back to medicines"><Icon name="back" /></Link>
+          <div className="grow"><h1>{med ? `Change ${med.name}` : 'Add a medicine'}</h1></div></header>
+        <MedicineForm key={id} med={med} onDone={done} />
+      </>
+    );
+  }
   return (
-    <div className={id ? 'meds editing' : 'meds'}>
-      <header className="top"><div className="grow"><h1>{family.patientName}'s medicines</h1><p>{data.length === 1 ? '1 medicine' : `${data.length} medicines`}</p></div><Face who={family.patientFace} size={76} /></header>
+    <>
+      <header className="top"><div className="grow"><h1>{family.patientName}'s medicines</h1>{data.length > 0 && <p>{data.length === 1 ? '1 medicine' : `${data.length} medicines`}</p>}</div><Face who={family.patientFace} size={76} /></header>
       <Problem>{error}</Problem>
-      <div className="split">
-        <section className="med-list">
-          {sorted.map((m) => (
-            <Link key={m.id} to={`/medicines/${m.id}`} className={`med${m.id === id ? ' on' : ''}`}>
-              <span><strong>{m.name}</strong><small>{amountText(m)}</small></span>
-              <span>{frequencyText(m)}<small>{list(m.times.map((t) => clock(t.time)))}</small></span>
-              <span>{ended(m) ? 'Finished' : m.duration.type === 'ongoing' ? 'Ongoing' : `Until ${fullDate(m.lastDate)}`}
-                <small>{ended(m) ? fullDate(m.lastDate) : list([...new Set(m.times.map((t) => (t.giver ? nameOf(t.giver) : 'Nobody yet')))])}</small></span>
-            </Link>
-          ))}
-          {!data.length && <p className="empty">Nothing here yet. Add {family.patientName}'s first medicine.</p>}
-          <Link className="btn only-phone" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
-        </section>
-        <MedicineForm key={`${med?.id ?? 'new'}-${saved}`} med={med} onDone={done} />
-      </div>
-    </div>
+      {data.length ? (
+        <>
+          <Link className="btn start-link" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
+          <section className="med-list">
+            {sorted.map((m) => (
+              <Link key={m.id} to={`/medicines/${m.id}`} className="med">
+                <span><strong>{m.name}</strong><small>{amountText(m)}</small></span>
+                <span>{frequencyText(m)}<small>{list(m.times.map((t) => clock(t.time)))}</small></span>
+                <span>{ended(m) ? 'Finished' : m.duration.type === 'ongoing' ? 'Ongoing' : `Until ${fullDate(m.lastDate)}`}
+                  <small>{ended(m) ? fullDate(m.lastDate) : list([...new Set(m.times.map((t) => (t.giver ? nameOf(t.giver) : 'Nobody yet')))])}</small></span>
+              </Link>
+            ))}
+          </section>
+        </>
+      ) : (
+        <Empty icon="pill" title="No medicines yet" text={`Add what ${family.patientName} takes and when. The doses then show up in Today and Week.`}>
+          <Link className="btn" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
+        </Empty>
+      )}
+    </>
   );
 }
