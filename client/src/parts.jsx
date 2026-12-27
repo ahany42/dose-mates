@@ -1,0 +1,83 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Face, Icon, PEOPLE } from './Art.jsx';
+import { useSession } from './App.jsx';
+import { api } from './api.js';
+import { clock, clockAt, dosePath } from './format.js';
+
+export function useFamily() {
+  const { session } = useSession();
+  const { family, user } = session;
+  const person = (id) => family.members.find((m) => m.id === id);
+  const nameOf = (id) => (id === user.id ? 'You' : person(id)?.name ?? 'Someone');
+  const turnOf = (id) => {
+    if (!id) return 'nobody yet';
+    return id === user.id ? 'your turn' : `${nameOf(id)}'s turn`;
+  };
+  return { family, user, person, nameOf, turnOf };
+}
+
+// Runs one request at a time and keeps its error for the page to show.
+export function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const run = async (work) => {
+    if (busy) return false;
+    setBusy(true);
+    setError(null);
+    try { await work(); return true; } catch (e) { setError(e.message); return false; } finally { setBusy(false); }
+  };
+  return { busy, error, run };
+}
+
+const slot = ({ medicine, date, time }) => ({ medicine, date, time });
+export const mark = (dose, status) => api('/doses', { method: 'POST', body: { ...slot(dose), status } });
+export const undo = (dose) => api('/doses/undo', { method: 'POST', body: slot(dose) });
+export const cover = (dose, user) => api('/covers', { method: 'PUT', body: { ...slot(dose), user } });
+
+export const Problem = ({ children }) => (children ? <p className="problem" role="alert">{children}</p> : null);
+
+export const Capsules = ({ done, total }) => (
+  total > 0 && total <= 14 && <div className="capsules" aria-hidden="true">{Array.from({ length: total }, (_, i) => <span key={i} className={i < done ? 'full' : ''} />)}</div>
+);
+
+export function DoseRow({ dose, day = '' }) {
+  const { family, person, nameOf, turnOf } = useFamily();
+  const done = dose.status !== 'due';
+  const who = person(done ? dose.by : dose.giver);
+  return (
+    <li>
+      <Link className="row" to={dosePath(dose)}>
+        {who ? <Face who={who.face} /> : <span className="nobody" aria-hidden="true">?</span>}
+        <span className="grow"><strong>{dose.name}</strong>
+          <small>{done ? `${dose.status === 'skipped' ? 'Skipped by ' : ''}${dose.status === 'skipped' && nameOf(dose.by) === 'You' ? 'you' : nameOf(dose.by)}${dose.at ? `, ${clockAt(dose.at, family.timezone)}` : ''}` : `${day}${clock(dose.time)}, ${turnOf(dose.giver)}`}</small>
+        </span>
+        {dose.status === 'given' && <span className="tick" role="img" aria-label="Given"><Icon name="check" size={18} /></span>}
+      </Link>
+    </li>
+  );
+}
+
+export function Chips({ label, options, value, onChange, many = false }) {
+  return (
+    <div className="chips" role="group" aria-label={label}>
+      {options.map(([id, text]) => {
+        const on = many ? value.includes(id) : value === id;
+        const pick = () => onChange(many ? (on ? value.filter((v) => v !== id) : [...value, id]) : id);
+        return <button type="button" key={id} aria-pressed={on} onClick={pick}>{text}</button>;
+      })}
+    </div>
+  );
+}
+
+export const FacePicker = ({ label, value, onChange }) => (
+  <fieldset className="faces"><legend>{label}</legend>
+    {Object.entries(PEOPLE).map(([id, p]) => (
+      <button type="button" key={id} aria-pressed={value === id} aria-label={p.label} onClick={() => onChange(id)}><Face who={id} size={48} /></button>
+    ))}
+  </fieldset>
+);
+
+export const Field = ({ label, id, ...input }) => (
+  <div className="field"><label htmlFor={id}>{label}</label><input id={id} {...input} /></div>
+);

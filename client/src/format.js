@@ -1,0 +1,37 @@
+const utc = (date) => new Date(`${date}T00:00:00Z`);
+const show = (date, options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(utc(date));
+
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const addDays = (date, n) => new Date(utc(date).getTime() + n * 86400000).toISOString().slice(0, 10);
+export const weekday = (date) => WEEKDAYS[utc(date).getUTCDay()];
+export const longDate = (date) => show(date, { day: 'numeric', month: 'long' });
+export const fullDate = (date) => show(date, { day: 'numeric', month: 'long', year: 'numeric' });
+export const shortDay = (date) => `${weekday(date).slice(0, 3)} ${utc(date).getUTCDate()}`;
+
+export function clock(time) {
+  const [h, m] = time.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+export const clockAt = (iso, timezone) => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(iso));
+
+export const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export function frequencyText({ frequency }) {
+  if (frequency.type === 'interval') return `Every ${frequency.every} days`;
+  if (frequency.type === 'weekdays') return `Every ${list([...frequency.weekdays].sort().map((d) => WEEKDAYS[d]))}`;
+  return 'Every day';
+}
+export function durationText({ duration }) {
+  if (duration.type === 'ongoing') return 'ongoing';
+  if (duration.type === 'doses') return `${plural(duration.value, 'dose')} in total`;
+  return `for ${plural(duration.value, duration.type.slice(0, -1))}`;
+}
+export const amountText = (d) => [d.amount, d.strength].filter(Boolean).join(', ');
+export const foodText = { with: 'Give it with food.', without: 'Give it without food.', either: '' };
+
+const minutes = ({ date, time }) => Date.parse(`${date}T${time}:00Z`) / 60000;
+// Minutes since a dose was due; negative while it is still to come.
+export const lateBy = (dose, now) => minutes(now) - minutes(dose);
+export const dosePath = (d) => `/dose/${d.medicine}/${d.date}/${d.time.replace(':', '')}`;
+export const sameDose = (a, b) => a.medicine === b.medicine && a.date === b.date && a.time === b.time;
