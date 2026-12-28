@@ -107,15 +107,12 @@ care.delete('/medicines/:id', async (req, res) => {
   res.json({});
 });
 
-care.get('/schedule', async (req, res) => {
-  const now = nowIn(req.family.timezone);
-  const from = req.query.from === undefined ? now.date : isoDate(req.query.from, 'Start');
-  const days = whole(Number(req.query.days ?? 1), 'Days', 1, 14);
-  if (Math.abs(daysBetween(now.date, from)) > 800) fail(400, 'That date is too far away.');
+// Every dose a family has in these days, with who gives it and what was done.
+export async function scheduleOf(familyId, from, days) {
   const to = addDays(from, days - 1);
-  const range = [req.family.id, from, to];
+  const range = [familyId, from, to];
   const [meds, doses, covers] = await Promise.all([
-    rows(`select ${MEDICINE} from dosemates.medicines where family_id = $1`, [req.family.id]),
+    rows(`select ${MEDICINE} from dosemates.medicines where family_id = $1`, [familyId]),
     rows(`select medicine_id as medicine, date, time, status, by_user as by, at
       from dosemates.doses where family_id = $1 and date between $2 and $3`, range),
     rows(`select medicine_id as medicine, date, time, user_id as "user"
@@ -143,10 +140,18 @@ care.get('/schedule', async (req, res) => {
     for (const d of [...doseAt.values()]) if (d.medicine === med.id) show({ date: d.date, time: d.time, giver: d.by });
   }
   items.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.name.localeCompare(b.name));
-  res.json({ now, from, days, items });
+  return items;
+}
+
+care.get('/schedule', async (req, res) => {
+  const now = nowIn(req.family.timezone);
+  const from = req.query.from === undefined ? now.date : isoDate(req.query.from, 'Start');
+  const days = whole(Number(req.query.days ?? 1), 'Days', 1, 14);
+  if (Math.abs(daysBetween(now.date, from)) > 800) fail(400, 'That date is too far away.');
+  res.json({ now, from, days, items: await scheduleOf(req.family.id, from, days) });
 });
 
-async function readSlot(req) {
+export async function readSlot(req) {
   const med = await findMedicine(req.body.medicine, req.family.id);
   const date = isoDate(req.body.date, 'Date');
   const time = clock(req.body.time, 'Time');

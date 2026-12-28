@@ -5,7 +5,7 @@ import { PETS, PET_GROUPS } from './Pets.jsx';
 import { useSession } from './App.jsx';
 import { api } from './api.js';
 import { isApple } from './device.js';
-import { clock, clockAt, dosePath, patientOf, takerOf } from './format.js';
+import { clock, clockAt, dosePath, patientOf, takerId, takerOf } from './format.js';
 
 export function useFamily() {
   const { session } = useSession();
@@ -18,10 +18,11 @@ export function useFamily() {
   };
   const pets = family.pets.filter((p) => !p.archived);
   const taker = (item) => takerOf(family, item);
+  const isMine = (item) => takerId(family, item) === user.id;
   const patient = patientOf(family);
   // Whether medicines can be for more than one person or pet, so each needs a name next to it.
   const several = pets.length > 0 || family.members.length > 1 || !patient;
-  return { family, user, pets, person, nameOf, turnOf, taker, patient, several };
+  return { family, user, pets, person, nameOf, turnOf, taker, isMine, patient, several };
 }
 
 // Runs one request at a time and keeps its error for the page to show.
@@ -49,15 +50,16 @@ export const Empty = ({ icon, title, text, children }) => (
 export const Problem = ({ children }) => (children ? <p className="problem" role="alert">{children}</p> : null);
 
 // Shown until notifications are on. Once blocked, only the browser's own settings can allow them again.
-export function EnableNotifications({ className, permission, ask }) {
-  if (permission === 'granted' || (permission === 'unsupported' && !isApple())) return null;
-  let text = "You'll get one when a dose is due or missed, while Dose Mates is open.";
+export function EnableNotifications({ className, permission, failed, ask }) {
+  if ((permission === 'granted' && !failed) || (permission === 'unsupported' && !isApple())) return null;
+  let text = "You'll get one when a dose is due or missed, even when Dose Mates is closed.";
+  if (failed) text = "They couldn't be turned on. Check your connection and that this browser allows push messages, then try again.";
   if (permission === 'denied') text = "They're blocked for Dose Mates. Open this site's or app's settings, set Notifications to Allow, then come back here.";
   if (permission === 'unsupported') text = 'On an iPhone or iPad, add Dose Mates to your home screen with Download now. Then open it from there to turn them on.';
   return (
     <section className={className} aria-label="Notifications">
-      <div className="grow"><strong>{permission === 'denied' ? 'Notifications are off' : 'Enable notifications'}</strong><span>{text}</span></div>
-      {permission === 'default' && <button className="btn small" onClick={ask}><Icon name="bell" size={20} />Enable notifications</button>}
+      <div className="grow"><strong>{permission === 'denied' || failed ? 'Notifications are off' : 'Enable notifications'}</strong><span>{text}</span></div>
+      {(permission === 'default' || failed) && <button className="btn small" onClick={ask}><Icon name="bell" size={20} />{failed ? 'Try again' : 'Enable notifications'}</button>}
     </section>
   );
 }

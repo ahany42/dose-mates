@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { api, warm } from './api.js';
 import { Face, Icon, Logo } from './Art.jsx';
-import { useReminders } from './device.js';
+import { stopPush, useReminders } from './device.js';
 import Download from './Install.jsx';
 import { Account, Setup, Welcome } from './pages/Start.jsx';
 import Today from './pages/Today.jsx';
@@ -116,6 +116,8 @@ export default function App() {
     window.addEventListener('signed-out', out);
     return () => window.removeEventListener('signed-out', out);
   }, []);
+
+  useEffect(() => { if (session === null) stopPush().catch(() => {}); }, [session]);
 
   if (session === undefined) {
     return (

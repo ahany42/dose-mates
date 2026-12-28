@@ -2,6 +2,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { auth, family } from './account.js';
 import { care } from './care.js';
+import { push } from './push.js';
 import { HttpError } from './http.js';
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api', (req, res, next) => {
 
 app.use('/api/auth', auth);
 app.use('/api/family', family);
+app.use('/api/push', push);
 app.use('/api', care);
 app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
 

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import { amountText, dosePath, lateBy, missedText, takerOf } from './format.js';
 
 // The browser offers installing once, early, so keep the offer until someone asks for it.
 let offer = null;
@@ -31,26 +30,34 @@ export function useInstall() {
   return { installed, install };
 }
 
-const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
-const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage is off: reminders may repeat. */ } };
-const doseKey = (d) => `${d.medicine}|${d.date}|${d.time}`;
+const keyBytes = (key) => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const sameKey = (a, b) => !!a && a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i]);
 
-export const snooze = (dose, mins) => write('dm-snoozed', { ...read('dm-snoozed'), [doseKey(dose)]: Date.now() + mins * 60000 });
-
-async function notify(dose, title, body, tag) {
-  const registration = await navigator.serviceWorker?.getRegistration();
-  const options = { body, tag, icon: '/icon-192.png', data: { path: dosePath(dose) } };
-  if (registration) await registration.showNotification(title, options);
-  else new Notification(title, options);
+// Tells the server where to send this device's notifications, which then arrive even while the app is closed.
+async function startPush() {
+  const { pushManager } = await navigator.serviceWorker.ready;
+  const key = keyBytes((await api('/push/key')).key);
+  let device = await pushManager.getSubscription();
+  if (device && !sameKey(device.options.applicationServerKey, key)) {
+    await device.unsubscribe();
+    device = null;
+  }
+  device ??= await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  await api('/push/devices', { method: 'POST', body: device.toJSON() });
 }
 
-// Reminds this person while Dose Mates is open in a tab or its own window.
+// After signing out, this device shouldn't hear about the family's medicines any more.
+export async function stopPush() {
+  const registration = await navigator.serviceWorker?.getRegistration();
+  const device = await registration?.pushManager?.getSubscription();
+  await device?.unsubscribe();
+}
+
 export function useReminders(session) {
-  const canAsk = 'Notification' in window;
+  const canAsk = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
   const [permission, setPermission] = useState(canAsk ? Notification.permission : 'unsupported');
+  const [failed, setFailed] = useState(false);
   const me = session.user.id;
-  const { family } = session;
-  const { missedAfter } = family;
   // It can also change in the browser's settings, so look again when they come back.
   useEffect(() => {
     if (!canAsk) return undefined;
@@ -59,44 +66,8 @@ export function useReminders(session) {
     document.addEventListener('visibilitychange', update);
     return () => { window.removeEventListener('focus', update); document.removeEventListener('visibilitychange', update); };
   }, [canAsk]);
-  useEffect(() => {
-    if (permission !== 'granted') return undefined;
-    const check = async () => {
-      let schedule;
-      try { schedule = await api('/schedule'); } catch { return; }
-      // Someone may have joined, or a pet been added, since this page was opened.
-      const listed = (all, id) => !id || all.some((x) => x.id === id);
-      let known = family;
-      if (!schedule.items.every((d) => listed(family.members, d.member) && listed(family.members, d.giver) && listed(family.pets, d.pet))) {
-        known = (await api('/auth/me').catch(() => null))?.family ?? family;
-      }
-      const sent = read('dm-sent');
-      const snoozed = read('dm-snoozed');
-      for (const dose of schedule.items) {
-        const late = lateBy(dose, schedule.now);
-        const key = doseKey(dose);
-        if (dose.status !== 'due' || late < 0 || late > 240) continue;
-        const missed = late >= missedAfter;
-        const stage = missed ? 'missed' : 'due';
-        const mine = dose.giver === me || !dose.giver;
-        const wake = snoozed[key];
-        if (wake > Date.now()) continue;
-        if (!wake && (sent[key] === stage || (!missed && !mine))) continue;
-        delete snoozed[key];
-        sent[key] = stage;
-        const { title, body } = missed ? missedText(known, me, dose) : {
-          title: `Time for ${takerOf(known, dose).name}'s medicine`,
-          body: [dose.name, amountText(dose)].filter(Boolean).join(', '),
-        };
-        await notify(dose, title, body, key).catch(() => {});
-      }
-      const recent = (all) => Object.fromEntries(Object.entries(all).slice(-60));
-      write('dm-sent', recent(sent));
-      write('dm-snoozed', recent(snoozed));
-    };
-    check();
-    const timer = setInterval(check, 30000);
-    return () => clearInterval(timer);
-  }, [permission, me, family, missedAfter]);
-  return { permission, ask: async () => setPermission(await Notification.requestPermission()) };
+  const start = () => startPush().then(() => setFailed(false), () => setFailed(true));
+  useEffect(() => { if (permission === 'granted') start(); }, [permission, me]);
+  const ask = async () => (permission === 'granted' ? start() : setPermission(await Notification.requestPermission()));
+  return { permission, failed, ask };
 }
