@@ -105,7 +105,7 @@ export const FacePicker = ({ label, value, onChange }) => (
   </fieldset>
 );
 
-export function Modal({ title, className = '', onClose, children }) {
+export function Modal({ title, className = '', onClose, children, ...rest }) {
   const dialog = useRef(null);
   const heading = useRef(null);
   useEffect(() => {
@@ -115,11 +115,32 @@ export function Modal({ title, className = '', onClose, children }) {
     return () => box.close();
   }, []);
   return (
-    <dialog className={`modal ${className}`} ref={dialog} onClose={() => !dialog.current?.open && onClose()} aria-labelledby="modal-title">
+    <dialog className={`modal ${className}`} ref={dialog} onClose={() => !dialog.current?.open && onClose()} aria-labelledby="modal-title" {...rest}>
       <h2 id="modal-title" ref={heading} tabIndex={-1}>{title}</h2>
       {children}
     </dialog>
   );
+}
+
+// Asks before doing something. It stays open, showing the error, if that fails.
+export function Confirm({ title, text, action, doing, danger = false, onConfirm, onClose }) {
+  const { busy, error, run } = useAction();
+  return (
+    <Modal className="confirm" role="alertdialog" aria-describedby="confirm-text" title={title} onClose={onClose}>
+      <p id="confirm-text">{text}</p>
+      <Problem>{error}</Problem>
+      <div className="halves">
+        <button type="button" className="btn ghost" onClick={(e) => e.currentTarget.closest('dialog').close()}>Cancel</button>
+        <button type="button" className={`btn ${danger ? 'danger' : ''}`} disabled={busy} onClick={() => run(onConfirm)}>{busy ? doing : action}</button>
+      </div>
+    </Modal>
+  );
+}
+
+export function SignOut({ onClose }) {
+  const { setSession } = useSession();
+  const signOut = async () => { await api('/auth/logout', { method: 'POST' }); setSession(null); };
+  return <Confirm title="Sign out?" text="You won't get reminders on this device until you sign in again." action="Sign out" doing="Signing out…" onConfirm={signOut} onClose={onClose} />;
 }
 
 export const SpeciesPicker = ({ value, onChange }) => Object.entries(PET_GROUPS).map(([group, ids]) => (

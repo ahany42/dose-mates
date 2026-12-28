@@ -10,26 +10,20 @@ import Dose from './pages/Dose.jsx';
 import Week from './pages/Week.jsx';
 import Medicines from './pages/Medicines.jsx';
 import Family from './pages/Family.jsx';
-import { EnableNotifications, FacePicker, Modal, Problem, useAction } from './parts.jsx';
+import { EnableNotifications, FacePicker, Modal, Problem, SignOut, useAction } from './parts.jsx';
 
 const SessionContext = createContext(null);
 export const useSession = () => useContext(SessionContext);
 
-function useSignOut() {
-  const { setSession } = useSession();
-  const { busy, error, run } = useAction();
-  return { busy, error, signOut: () => run(async () => { await api('/auth/logout', { method: 'POST' }); setSession(null); }) };
-}
-
 // At the foot of the sidebar, on laptops only. Phones have the menu at the top.
 function Me() {
   const { session: { user } } = useSession();
-  const { busy, error, signOut } = useSignOut();
+  const [leaving, setLeaving] = useState(false);
   return (
     <div className="side-card only-laptop">
       <div className="me"><Face who={user.face} size={44} /><strong className="grow">{user.name}</strong></div>
-      <Problem>{error}</Problem>
-      <button className="btn ghost small" disabled={busy} onClick={signOut}><Icon name="out" size={20} />Sign out</button>
+      <button className="btn ghost small" aria-haspopup="dialog" onClick={() => setLeaving(true)}><Icon name="out" size={20} />Sign out</button>
+      {leaving && <SignOut onClose={() => setLeaving(false)} />}
     </div>
   );
 }
@@ -38,7 +32,7 @@ function Me() {
 function You() {
   const { session: { user }, setSession } = useSession();
   const { error, run } = useAction();
-  const out = useSignOut();
+  const [leaving, setLeaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const box = useRef(null);
@@ -53,6 +47,8 @@ function You() {
   const pick = async (face) => {
     if (await run(async () => setSession(await api('/family/me', { method: 'PATCH', body: { face } })))) setPicking(false);
   };
+  // The menu closes, so focus goes to its button first and comes back there after the popup.
+  const leave = () => { box.current.querySelector('button').focus(); setOpen(false); setLeaving(true); };
   return (
     <div ref={box}>
       <button className="you" aria-expanded={open} aria-controls="you-menu" onClick={() => setOpen(!open)}><Face who={user.face} size={36} />You<Icon name="down" size={16} /></button>
@@ -60,10 +56,10 @@ function You() {
         <div className="you-menu" id="you-menu">
           <strong>{user.name}</strong>
           <button onClick={() => { setOpen(false); setPicking(true); }}><Icon name="family" size={20} />Change avatar</button>
-          <button disabled={out.busy} onClick={out.signOut}><Icon name="out" size={20} />Sign out</button>
-          <Problem>{out.error}</Problem>
+          <button aria-haspopup="dialog" onClick={leave}><Icon name="out" size={20} />Sign out</button>
         </div>
       )}
+      {leaving && <SignOut onClose={() => setLeaving(false)} />}
       {picking && (
         <Modal title="Change your avatar" onClose={() => setPicking(false)}>
           <FacePicker label="Tap the one you want" value={user.face} onChange={pick} />

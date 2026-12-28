@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, useApi } from '../api.js';
 import { Face, Icon } from '../Art.jsx';
 import { WEEKDAYS, amountText, clock, durationText, foodLabel, frequencyText, fullDate, list } from '../format.js';
-import { Chips, Empty, Field, Problem, useAction, useFamily } from '../parts.jsx';
+import { Chips, Confirm, Empty, Field, Problem, useAction, useFamily } from '../parts.jsx';
 
 const localToday = (timezone) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
@@ -66,10 +66,11 @@ function MedicineForm({ med, onDone }) {
       onDone();
     });
   };
-  const remove = () => run(async () => { await api(`/medicines/${med.id}`, { method: 'DELETE' }); onDone(); });
+  const remove = async () => { await api(`/medicines/${med.id}`, { method: 'DELETE' }); onDone(); };
 
   const ready = form.times.every((t) => t.time) && duration.value && frequency.every && (frequency.type !== 'weekdays' || frequency.weekdays.length > 0);
   return (
+    <>
     <form className="med-form" onSubmit={submit}>
       <section className="card">
         <h2>Medicine</h2>
@@ -129,11 +130,14 @@ function MedicineForm({ med, onDone }) {
         {ready && <p className="summary">{frequencyText(form)} at {list(form.times.map((t) => t.time).sort().map(clock))}, {durationText(form)}.</p>}
         <Problem>{error}</Problem>
         <div className="halves"><Link className="btn ghost" to="/medicines">Cancel</Link><button className="btn" disabled={busy}>Save</button></div>
-        {med && (removing
-          ? <><p>Remove {med.name}?</p><div className="halves"><button type="button" className="btn ghost" onClick={() => setRemoving(false)}>Keep</button><button type="button" className="btn danger" disabled={busy} onClick={remove}>Remove</button></div></>
-          : <button type="button" className="link" onClick={() => setRemoving(true)}>Remove this medicine</button>)}
+        {med && <button type="button" className="link" aria-haspopup="dialog" onClick={() => setRemoving(true)}>Remove this medicine</button>}
       </div>
     </form>
+    {removing && (
+      <Confirm danger title={`Remove ${med.name}?`} text="It comes off the schedule for everyone. Doses already given stay on record."
+        action="Remove" doing="Removing…" onConfirm={remove} onClose={() => setRemoving(false)} />
+    )}
+    </>
   );
 }
 

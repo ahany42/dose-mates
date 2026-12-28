@@ -175,6 +175,10 @@ input::placeholder { color: #7d6482; opacity: 1; }
 .modal::backdrop { background: rgb(58 29 63 / .55); }
 .modal h2 { font-size: 24px; }
 .modal h2:focus { outline: none; }
+.confirm { width: min(100vw - 32px, 400px); padding: 24px; }
+.confirm > * + * { margin-top: 12px; }
+.confirm .halves { margin-top: 24px; }
+.confirm .btn { padding: 8px 12px; }
 .guide ol { list-style: none; margin: 16px 0; padding: 0; counter-reset: step; display: grid; gap: 20px; }
 .guide li { counter-increment: step; position: relative; padding-left: 40px; }
 .guide li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); font-weight: 800; }

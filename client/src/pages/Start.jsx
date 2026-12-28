@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSession } from '../App.jsx';
 import { Face, Logo } from '../Art.jsx';
 import { api } from '../api.js';
-import { Chips, FacePicker, Field, Problem, useAction } from '../parts.jsx';
+import { Chips, FacePicker, Field, Problem, SignOut, useAction } from '../parts.jsx';
 
 const Crowd = () => (
   <div className="crowd" aria-hidden="true"><Face who="omar" size={112} /><Face who="lina" size={112} /><Face who="rose" size={170} /><Face who="sara" size={112} />
@@ -49,13 +49,13 @@ export function Setup() {
   const { busy, error, run } = useAction();
   const [mode, setMode] = useState('new');
   const [face, setFace] = useState('sara');
+  const [leaving, setLeaving] = useState(false);
   const submit = (event) => {
     event.preventDefault();
     const form = Object.fromEntries(new FormData(event.currentTarget));
     const body = { ...form, face, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
     run(async () => setSession(await api(mode === 'new' ? '/family' : '/family/join', { method: 'POST', body })));
   };
-  const signOut = () => run(async () => { await api('/auth/logout', { method: 'POST' }); setSession(null); });
   return (
     <main className="start"><Logo />
       <form className="start-body card" onSubmit={submit}>
@@ -70,8 +70,9 @@ export function Setup() {
         <FacePicker label="Your picture" value={face} onChange={setFace} />
         <Problem>{error}</Problem>
         <button className="btn" disabled={busy}>{mode === 'new' ? 'Start the family' : 'Join the family'}</button>
-        <button type="button" className="link" onClick={signOut}>Sign out</button>
+        <button type="button" className="link" aria-haspopup="dialog" onClick={() => setLeaving(true)}>Sign out</button>
       </form>
+      {leaving && <SignOut onClose={() => setLeaving(false)} />}
     </main>
   );
 }
