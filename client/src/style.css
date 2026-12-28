@@ -243,5 +243,5 @@ input::placeholder { color: #7d6482; opacity: 1; }
 }
 @media (max-width: 350px) {
   .med-form .chips button { font-size: 14px; }
-  .halves:has(> [type=time]) { grid-template-columns: 1fr; }
+  .halves:has([type=time]) { grid-template-columns: 1fr; }
 }

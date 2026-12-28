@@ -99,10 +99,14 @@ function MedicineForm({ med, onDone }) {
           <Chips label="Times a day" value={Math.min(form.times.length, 4)} onChange={setTimesADay} options={[[1, '1'], [2, '2'], [3, '3'], [4, '4+']]} />
           {form.times.map((t, i) => (
             <div className="halves" key={i}>
-              <input type="time" aria-label={`Time ${i + 1}`} value={t.time} required onChange={(e) => setTime(i, { time: e.target.value })} />
-              <select aria-label={`Who gives dose ${i + 1}`} value={t.giver ?? ''} onChange={(e) => setTime(i, { giver: e.target.value || null })}>
-                <option value="">Nobody yet</option>{family.members.map((m) => <option key={m.id} value={m.id}>{nameOf(m.id)}</option>)}
-              </select>
+              <div className="field">{i === 0 && <label htmlFor="time-0">Time</label>}
+                <input id={`time-${i}`} type="time" aria-label={`Time ${i + 1}`} value={t.time} required onChange={(e) => setTime(i, { time: e.target.value })} />
+              </div>
+              <div className="field">{i === 0 && <label htmlFor="giver-0">Given by</label>}
+                <select id={`giver-${i}`} aria-label={`Who gives dose ${i + 1}`} value={t.giver ?? ''} onChange={(e) => setTime(i, { giver: e.target.value || null })}>
+                  <option value="">Nobody yet</option>{family.members.map((m) => <option key={m.id} value={m.id}>{nameOf(m.id)}</option>)}
+                </select>
+              </div>
             </div>
           ))}
           {form.times.length >= 4 && (
