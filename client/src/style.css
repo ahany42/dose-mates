@@ -135,7 +135,11 @@ input::placeholder { color: #7d6482; opacity: 1; }
 .week tr:last-child > :is(th, td):not(thead *) { border-bottom: 0; }
 .week thead th { height: 58px; }
 .week tbody td { height: 74px; }
-.week tr > :first-child { width: 19%; padding: 0 20px; text-align: left; }
+.week tr > :first-child { width: 23%; padding: 0 20px; text-align: left; }
+.for { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.for-who { flex: none; width: 60px; display: grid; justify-items: center; gap: 2px; text-align: center; }
+.for-who small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink); }
+.for-med { min-width: 0; overflow-wrap: anywhere; }
 .week .now { background: #fff6dc; }
 .who { min-width: 64px; min-height: 36px; padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; border-radius: 18px; background: #eee; font-size: 14px; font-weight: 800; line-height: 1.1; text-decoration: none; }
 .who.missed { background: var(--berry); color: #fff; }
@@ -213,8 +217,10 @@ input::placeholder { color: #7d6482; opacity: 1; }
   .med span:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 800px) {
-  .week { min-width: 780px; }
-  .week tr > :first-child { position: sticky; left: 0; z-index: 1; width: 134px; padding: 0 8px 0 16px; background: #fff; }
+  .week { min-width: 820px; }
+  .for { gap: 8px; }
+  .for-who { width: 52px; }
+  .week tr > :first-child { position: sticky; left: 0; z-index: 1; width: 172px; padding: 0 8px 0 10px; background: #fff; }
 }
 @media (max-width: 480px) {
   .week-chips .chips { grid-template-columns: repeat(4, 1fr); gap: 8px; }

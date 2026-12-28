@@ -6,7 +6,7 @@ import { addDays, clock, dosePath, lateBy, longDate, shortDay, weekday } from '.
 import { Empty, Problem, cover, useAction, useFamily } from '../parts.jsx';
 
 export default function Week() {
-  const { family, user, person, nameOf, taker, several } = useFamily();
+  const { family, user, person, nameOf, taker } = useFamily();
   const [from, setFrom] = useState(null);
   const shown = useRef(null); // The week on screen stays until the next one arrives.
   const { data, error, reload } = useApi(`/schedule?days=7${from ? `&from=${from}` : ''}`, shown.current);
@@ -53,7 +53,7 @@ export default function Week() {
         <div className="table-box"><table className="week">
           <thead><tr><th scope="col">Medicine</th>{days.map((d) => <th scope="col" key={d} className={d === now.date ? 'now' : ''}>{d === now.date ? 'Today' : shortDay(d)}</th>)}</tr></thead>
           <tbody>{[...rows].map(([key, row]) => (
-            <tr key={key}><th scope="row">{row.name}<small>{(several || row.pet) && `${taker(row).name}, `}{clock(row.time)}</small></th>{days.map((d) => <td key={d} className={d === now.date ? 'now' : ''}>{cell(row.cells[d])}</td>)}</tr>
+            <tr key={key}><th scope="row"><span className="for"><span className="for-who"><Face who={taker(row).face} size={44} /><small>{taker(row).name}</small></span><span className="for-med">{row.name}<small>{clock(row.time)}</small></span></span></th>{days.map((d) => <td key={d} className={d === now.date ? 'now' : ''}>{cell(row.cells[d])}</td>)}</tr>
           ))}</tbody>
         </table></div>
       ) : (
