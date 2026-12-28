@@ -10,6 +10,7 @@ A shared medicine tracker for families looking after a relative and their pets. 
 
 - **Today:** shows the dose that's due now, what's been given and by whom, and what's coming up. The faces at the top are the other people giving medicine that day.
 - **No double doses:** each dose can only be marked once. If two people tap at the same moment, the second one is told who got there first.
+- **Your own medicines:** Medicines has a **Mine** tab, and your own doses say **I took this**.
 - **Week:** shows who gives each medicine every day. If nobody is down for a dose, anyone can cover it.
 - **Flexible schedules:** up to 12 times a day, every day, every few days or on certain weekdays.
 - **Set lengths:** no end date, a number of days, weeks or months, or a total number of doses.
@@ -18,7 +19,7 @@ A shared medicine tracker for families looking after a relative and their pets. 
 - **Family code:** the Family page always shows the code relatives use to join. The person who started the family can remove members, which also changes the code.
 - **Pets:** a family can add up to 30 pets, each with its own medicines. Pets don't have accounts. There are 53 animal pictures, from dogs and cats to parrots, geckos, axolotls, tarantulas and llamas.
 - **Pictures:** everyone picks one of 14 faces. You can change yours from the **You** menu at the top left, which also has **Sign out**.
-- **Reminders:** a notification when a dose is due or missed. A missed one says who hasn't taken which medicine, and whose turn it was to give it. They only appear while Dose Mates is open. The Today page offers **Enable notifications** until they're on.
+- **Reminders:** a notification when a dose is due or missed. A missed one says who hasn't taken which medicine, and whose turn it was to give it. They arrive even when Dose Mates is closed. On an iPhone or iPad it has to be on the home screen first. The Today page offers **Enable notifications** until they're on.
 - **Installable:** it's a PWA. **Download now** installs it where the browser allows that, and shows drawn steps for the person's own phone or browser where it doesn't.
 
 ## Screenshots
@@ -60,7 +61,7 @@ The people and medicines shown are made up.
 
 ## Run it locally
 
-You need a recent version of Node.js (tested on 26) and a PostgreSQL database. The API expects its tables in a schema called `dosemates`. The table setup isn't in this repo yet, so a new database has to be prepared separately. Changes to those tables are in `server/migrations`; run them before deploying.
+You need a recent version of Node.js (tested on 26) and a PostgreSQL database. The API expects its tables in a schema called `dosemates`. The table setup isn't in this repo yet, so a new database has to be prepared separately. Changes to those tables are in `server/migrations`; run them before deploying. The exception is `push_schedule.sql`, which makes Supabase ask the API every minute to send reminders: run it after deploying the API, with your own API address in it.
 
 1. Create `server/.env`:
 

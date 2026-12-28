@@ -33,7 +33,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     if (res.status === 401 && !path.startsWith('/auth')) { forget(); window.dispatchEvent(new Event('signed-out')); }
     throw error;
   }
-  if (method !== 'GET') {
+  if (method !== 'GET' && !path.startsWith('/push')) {
     forget();
     if (!path.startsWith('/auth')) warm();
   }

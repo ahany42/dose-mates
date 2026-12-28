@@ -92,7 +92,7 @@ export default function Family() {
           <div className="field"><label htmlFor="missed">Tell everyone after</label>
             <select id="missed" value={family.missedAfter} disabled={busy} onChange={(e) => patch({ missedAfter: Number(e.target.value) })}>
               {[15, 30, 60, 120].map((n) => <option key={n} value={n}>{n < 60 ? `${n} minutes` : n === 60 ? '1 hour' : '2 hours'}</option>)}</select></div>
-          <p>Reminders reach people who have Dose Mates open.</p></section>
+          <p>Everyone who has notifications on gets it, even when Dose Mates is closed.</p></section>
     </>
   );
 }

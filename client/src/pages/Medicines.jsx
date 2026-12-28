@@ -131,7 +131,8 @@ function MedicineForm({ med, onDone }) {
 export default function Medicines() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { family, nameOf, taker, several } = useFamily();
+  const { family, nameOf, taker, isMine, several } = useFamily();
+  const [mine, setMine] = useState(false);
   const { data, error, reload } = useApi('/medicines');
   if (!data) return <Problem>{error}</Problem>;
 
@@ -139,7 +140,8 @@ export default function Medicines() {
   const today = localToday(family.timezone);
   const ended = (m) => m.lastDate && m.lastDate < today;
   const done = () => { reload(); navigate('/medicines'); };
-  const sorted = [...data].sort((a, b) => !!ended(a) - !!ended(b));
+  const shown = several && mine ? data.filter(isMine) : data;
+  const sorted = [...shown].sort((a, b) => !!ended(a) - !!ended(b));
 
   if (med || id === 'new') {
     return (
@@ -152,11 +154,13 @@ export default function Medicines() {
   }
   return (
     <>
-      <header className="top"><div className="grow"><h1>{several ? 'Medicines' : `${family.patientName}'s medicines`}</h1>{data.length > 0 && <p>{data.length === 1 ? '1 medicine' : `${data.length} medicines`}</p>}</div><Face who={family.patientFace} size={76} /></header>
+      <header className="top"><div className="grow"><h1>{several ? 'Medicines' : `${family.patientName}'s medicines`}</h1>{data.length > 0 && <p>{shown.length === 1 ? '1 medicine' : `${shown.length} medicines`}</p>}</div><Face who={family.patientFace} size={76} /></header>
       <Problem>{error}</Problem>
       {data.length ? (
         <>
           <Link className="btn start-link" to="/medicines/new"><Icon name="plus" />Add a medicine</Link>
+          {several && <Chips label="Whose medicines" value={mine} onChange={setMine} options={[[false, 'Everyone'], [true, 'Mine']]} />}
+          {!shown.length && <Empty icon="pill" title="Nothing for you" text="None of the family's medicines are for you." />}
           <section className="med-list">
             {sorted.map((m) => (
               <Link key={m.id} to={`/medicines/${m.id}`} className="med">

@@ -7,7 +7,7 @@ import { Capsules, DoseRow, Empty, EnableNotifications, Problem, mark, useAction
 const MATES = 5; // Faces shown in the banner before the rest become a number.
 
 export default function Today() {
-  const { family, user, person, turnOf, taker, several } = useFamily();
+  const { family, user, person, turnOf, taker, isMine, several } = useFamily();
   const { data, error, reload } = useApi('/schedule?days=2');
   const reminders = useOutletContext();
   const action = useAction();
@@ -25,6 +25,7 @@ export default function Today() {
   const late = next ? lateBy(next, now) : 0;
   const give = () => action.run(async () => { try { await mark(next, 'given'); } finally { await reload(); } });
 
+  const whose = next && (isMine(next) ? 'your' : `${taker(next).name}'s`);
   let when = '';
   if (next) when = late >= family.missedAfter ? `Was due at ${clock(next.time)}, ${turnOf(next.giver)}` : `${clock(next.time)}, ${turnOf(next.giver)}`;
 
@@ -45,12 +46,12 @@ export default function Today() {
           {next ? (
             <>
               <strong>{when}</strong>
-              <h2>{late < -60 ? `Next is ${taker(next).name}'s ${next.name}` : `Time for ${taker(next).name}'s ${next.name}`}</h2>
+              <h2>{late < -60 ? `Next is ${whose} ${next.name}` : `Time for ${whose} ${next.name}`}</h2>
               <p>{[amountText(next) && `${amountText(next)}.`, foodText[next.food]].filter(Boolean).join(' ')}</p>
               <div className="actions">
                 {late < -60
                   ? <Link className="btn ghost" to={dosePath(next)}>See this dose</Link>
-                  : <><button className="btn" onClick={give} disabled={action.busy}><Icon name="check" />I gave this</button><Link className="btn ghost" to={dosePath(next)}>More options</Link></>}
+                  : <><button className="btn" onClick={give} disabled={action.busy}><Icon name="check" />{isMine(next) ? 'I took this' : 'I gave this'}</button><Link className="btn ghost" to={dosePath(next)}>More options</Link></>}
               </div>
             </>
           ) : (
