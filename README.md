@@ -61,7 +61,7 @@ The people and medicines shown are made up.
 
 ## Run it locally
 
-You need a recent version of Node.js (tested on 26) and a PostgreSQL database. The API expects its tables in a schema called `dosemates`. The table setup isn't in this repo yet, so a new database has to be prepared separately. Changes to those tables are in `server/migrations`; run them before deploying. The exception is `push_schedule.sql`, which makes Supabase ask the API every minute to send reminders: run it after deploying the API, with your own API address in it.
+You need a recent version of Node.js (tested on 26) and a PostgreSQL database. The API expects its tables in a schema called `dosemates`. The table setup isn't in this repo yet, so a new database has to be prepared separately. Changes to those tables are in `server/migrations`; run them before deploying. The exception is `push_schedule.sql`, which makes Supabase ask the API every 5 minutes to send reminders: run it after deploying the API, with your own API address in it.
 
 1. Create `server/.env`:
 

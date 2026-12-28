@@ -158,7 +158,7 @@ async function remind(family) {
 
 export const push = Router();
 
-// The database calls this every minute; see migrations/push_schedule.sql.
+// The database calls this every 5 minutes; see migrations/push_schedule.sql.
 push.post('/run', async (req, res) => {
   const hash = (value) => createHash('sha256').update(value).digest();
   const expected = await secret('reminders');
