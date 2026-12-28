@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../api.js';
 import { Face, Icon, PEOPLE } from '../Art.jsx';
-import { addDays, clock, dosePath, lateBy, longDate, shortDay, weekday } from '../format.js';
+import { addDays, clock, dosePath, foodLabel, lateBy, longDate, shortDay, weekday } from '../format.js';
 import { Empty, Problem, cover, useAction, useFamily } from '../parts.jsx';
 
 export default function Week() {
@@ -19,7 +19,7 @@ export default function Week() {
   const rows = new Map();
   for (const d of data.items) {
     const key = `${d.time}|${d.name}|${d.medicine}`;
-    if (!rows.has(key)) rows.set(key, { name: d.name, pet: d.pet, member: d.member, time: d.time, cells: {} });
+    if (!rows.has(key)) rows.set(key, { name: d.name, pet: d.pet, member: d.member, food: d.food, time: d.time, cells: {} });
     rows.get(key).cells[d.date] = d;
   }
   const gap = data.items.find((d) => d.status === 'due' && !d.giver && lateBy(d, now) < family.missedAfter);
@@ -53,7 +53,7 @@ export default function Week() {
         <div className="table-box"><table className="week">
           <thead><tr><th scope="col">Medicine</th>{days.map((d) => <th scope="col" key={d} className={d === now.date ? 'now' : ''}>{d === now.date ? 'Today' : shortDay(d)}</th>)}</tr></thead>
           <tbody>{[...rows].map(([key, row]) => (
-            <tr key={key}><th scope="row"><span className="for"><span className="for-who"><Face who={taker(row).face} size={44} /><small>{taker(row).name}</small></span><span className="for-med">{row.name}<small>{clock(row.time)}</small></span></span></th>{days.map((d) => <td key={d} className={d === now.date ? 'now' : ''}>{cell(row.cells[d])}</td>)}</tr>
+            <tr key={key}><th scope="row"><span className="for"><span className="for-who"><Face who={taker(row).face} size={44} /><small>{taker(row).name}</small></span><span className="for-med">{row.name}<small>{clock(row.time)}</small>{foodLabel[row.food] && <small>{foodLabel[row.food]}</small>}</span></span></th>{days.map((d) => <td key={d} className={d === now.date ? 'now' : ''}>{cell(row.cells[d])}</td>)}</tr>
           ))}</tbody>
         </table></div>
       ) : (

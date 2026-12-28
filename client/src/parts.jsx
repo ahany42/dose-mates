@@ -88,10 +88,10 @@ export function DoseRow({ dose, day = '' }) {
 export function Chips({ label, options, value, onChange, many = false }) {
   return (
     <div className="chips" role="group" aria-label={label}>
-      {options.map(([id, text]) => {
+      {options.map(([id, text, spoken]) => {
         const on = many ? value.includes(id) : value === id;
         const pick = () => onChange(many ? (on ? value.filter((v) => v !== id) : [...value, id]) : id);
-        return <button type="button" key={id} aria-pressed={on} onClick={pick}>{text}</button>;
+        return <button type="button" key={id} aria-label={spoken} aria-pressed={on} onClick={pick}>{text}</button>;
       })}
     </div>
   );

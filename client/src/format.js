@@ -20,15 +20,16 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function frequencyText({ frequency }) {
   if (frequency.type === 'interval') return `Every ${frequency.every} days`;
   if (frequency.type === 'weekdays') return `Every ${list([...frequency.weekdays].sort().map((d) => WEEKDAYS[d]))}`;
-  return 'Every day';
+  return 'Daily';
 }
 export function durationText({ duration }) {
   if (duration.type === 'ongoing') return 'ongoing';
-  if (duration.type === 'doses') return `${plural(duration.value, 'time')} in total`;
+  if (duration.type === 'doses') return `${plural(duration.value, 'dose')} in total`;
   return `for ${plural(duration.value, duration.type.slice(0, -1))}`;
 }
 export const amountText = (d) => [d.amount, d.strength].filter(Boolean).join(', ');
 export const foodText = { with: 'Give it with food.', without: 'Give it without food.', either: '' };
+export const foodLabel = { with: 'With food', without: 'Without food' };
 
 const minutes = ({ date, time }) => Date.parse(`${date}T${time}:00Z`) / 60000;
 // Minutes since a dose was due; negative while it is still to come.

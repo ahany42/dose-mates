@@ -12,8 +12,9 @@ A shared medicine tracker for families looking after a relative and their pets. 
 - **No double doses:** each dose can only be marked once. If two people tap at the same moment, the second one is told who got there first.
 - **Your own medicines:** Medicines has a **Mine** tab, and your own doses say **I took this**.
 - **Week:** shows who gives each medicine every day. If nobody is down for a dose, anyone can cover it.
-- **Flexible schedules:** up to 12 times a day, every day, every few days or on certain weekdays.
-- **Set lengths:** no end date, a number of days, weeks or months, or a total number of doses.
+- **Flexible schedules:** up to 12 times a day, daily, at an interval of a few days, or weekly on the days you pick.
+- **Set lengths:** ongoing, a number of days, weeks or months, or a total number of doses.
+- **With or without food:** set it once and it shows on the dose, in Week and in Medicines.
 - **Starting a family:** you only fill in your own details. Anyone who joins can add medicines too.
 - **Medicines for everyone:** any member can add a medicine for any member or pet, and choose who gives each dose.
 - **Family code:** the Family page always shows the code relatives use to join. The person who started the family can remove members, which also changes the code.
